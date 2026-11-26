@@ -1,0 +1,18 @@
+<svg width="359" height="133" viewBox="0 0 359 133" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="01 &#194;&#183; Hero-2x">
+<g id="Shadow - Box 01" filter="url(#filter0_f_13_2)" style="mix-blend-mode:multiply">
+<path d="M284.027 82.3266L50 62.7978L77.7211 50L308.395 65.315L284.027 82.3266Z" fill="url(#paint1_linear_13_2)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_13_2" x="0" y="0" width="358.395" height="132.326" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="25" result="effect1_foregroundBlur_13_2"/>
+</filter>
+<linearGradient id="paint1_linear_13_2" x1="239.429" y1="63.7173" x2="308.395" y2="63.7173" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7A7777"/>
+<stop offset="1" stop-color="#E0DADA" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

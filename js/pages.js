@@ -1,8 +1,8 @@
-/* Alier — page scripts. Each page sets <body data-page="…">. */
+/* Alter — page scripts. Each page sets <body data-page="…">. */
 (function () {
   'use strict';
 
-  const { PRODUCTS, STEPS, COLLECTIONS, ARTICLES, TESTIMONIALS, FAQ } = window.ALIER;
+  const { PRODUCTS, STEPS, COLLECTIONS, ARTICLES, TESTIMONIALS, FAQ } = window.ALTER;
   const { $, $$, esc, money, product, productUrl, stepLabel, cardHtml, priceHtml, addToCart, isFav, state, observe, openPanel, HEART } = window.Shop;
   const page = document.body.dataset.page;
   const params = new URLSearchParams(location.search);
@@ -32,18 +32,53 @@
       <div class="panel"><div>${body}</div></div>
     </div>`;
 
+  /* ------------------------------------------------ hero parallax (home) */
+  /* Each .hl layer has data-depth (0 = still, 1 = moves the most).
+     progress: 0 when the hero top is at the top of the viewport,
+               1 when the hero has scrolled fully out of view. */
+  /* Layers below depth 0.5 lag behind the scroll (feel far away),
+     layers above 0.5 move slightly faster (feel close). With the current
+     depths: the wordmark (0.15) lags ~25% of the screen, while boxes,
+     shadows and reflections (all 0.6, so they stay together) lead by ~8% —
+     the products slide up over the wordmark. (~7% at strength 0.7) */
+  const PARALLAX_STRENGTH = 0.7;
+  function layerOffset(progress, depth) {
+    return progress * innerHeight * (0.5 - depth) * PARALLAX_STRENGTH;
+  }
+
+  function heroParallax() {
+    const hero = $('.hero');
+    const layers = $$('.hl[data-depth]');
+    if (!hero || !layers.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = hero.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -r.top / r.height));
+      layers.forEach((el) => {
+        const y = layerOffset(progress, Number(el.dataset.depth)) || 0;
+        el.style.transform = `translate3d(0, ${y}px, 0)`;
+      });
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
   /* ====================================================================== home */
   function home() {
+    heroParallax();
     // tabbed product row
     const sets = {
-      bestsellers: byIds(['invisible-shield', 'deep-dive', 'horizon-water-cream', 'full-routine']),
-      kits: byIds(['full-routine', 'surf-duo', 'daily-duo', 'gift-card']),
+      bestsellers: byIds(['fearless-rebel', 'wandering-nomad', 'thoughtful-collector', 'curious-scholar']),
+      kits: byIds(['discovery-set', 'icons-trio', 'full-collection', 'gift-card']),
     };
     const grid = $('#home-grid');
     const show = (key) => {
       grid.innerHTML = cards(sets[key]);
       $$('#home-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
-      $('#home-tabs-link').href = key === 'kits' ? 'shop.html?step=kits' : 'shop.html?collection=bestsellers';
+      $('#home-tabs-link').href = key === 'kits' ? 'shop.html?step=sets' : 'shop.html';
       observe(grid);
     };
     $('#home-tabs').addEventListener('click', (e) => {
@@ -53,8 +88,7 @@
     show('bestsellers');
 
     // featured product inside the sticky split
-    const shield = product('invisible-shield');
-    $('#home-feature').innerHTML = cardHtml(shield, { reveal: false });
+    $('#home-feature').innerHTML = cardHtml(product('fearless-rebel'), { reveal: false });
 
     // journal
     $('#home-posts').innerHTML = ARTICLES.slice(0, 3).map(postHtml).join('');
@@ -97,19 +131,19 @@
     auto();
 
     // social tiles (duplicated once for a seamless loop)
-    const tiles = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<img src="assets/img/tile-${n}.webp" alt="" loading="lazy" width="300" height="300">`).join('');
+    const tiles = [1, 2, 3, 4, 5, 6].map((n) => `<img src="assets/img/tile-${n}.webp" alt="" loading="lazy" width="300" height="300">`).join('');
     $('#tiles').innerHTML = tiles + tiles;
   }
 
   /* ====================================================================== shop */
   function shop() {
     const PRICES = {
-      'under-30': ['Under $30', (n) => n < 30],
-      '30-50': ['$30 – $50', (n) => n >= 30 && n <= 50],
-      'over-50': ['Over $50', (n) => n > 50],
+      'under-80': ['Under $80', (n) => n < 80],
+      '80-150': ['$80 – $150', (n) => n >= 80 && n <= 150],
+      'over-150': ['Over $150', (n) => n > 150],
     };
     const GROUPS = [
-      { key: 'step', label: 'Step', options: Object.entries(STEPS).map(([k, v]) => [k, v.label]), test: (p, k) => p.step === k },
+      { key: 'step', label: 'Archetype', options: Object.entries(STEPS).map(([k, v]) => [k, v.label]), test: (p, k) => p.step === k },
       { key: 'collection', label: 'Collections', options: [['bestsellers', 'Bestsellers'], ['new', 'New arrivals'], ['sale', 'On sale']], test: (p, k) => p.collections.includes(k) },
       { key: 'price', label: 'Price', options: Object.entries(PRICES).map(([k, v]) => [k, v[0]]), test: (p, k) => PRICES[k][1](p.price) },
     ];
@@ -141,9 +175,9 @@
       const only = sel.step.length === 1 && !sel.collection.length && !sel.price.length ? STEPS[sel.step[0]] : null;
       const coll = !sel.step.length && sel.collection.length === 1 && !sel.price.length ? COLLECTIONS[sel.collection[0]] : null;
       $('#shop-title').textContent = only ? only.label : coll || 'Shop All';
-      $('#shop-lede').textContent = only ? only.blurb : 'Three lightweight essentials, built for the heat. Find your step — or take the whole routine.';
-      $('#shop-image').src = only ? only.image : 'assets/img/sand.webp';
-      document.title = `${only ? only.label : coll || 'Shop All'} — Alier`;
+      $('#shop-lede').textContent = only ? only.blurb : 'Five fragrances inspired by human archetypes. Find the character that feels like you — or the one you want to become.';
+      $('#shop-image').src = only ? only.image : 'assets/img/lineup.webp';
+      document.title = `${only ? only.label : coll || 'Shop All'} — Alter`;
 
       $('#filter-count').textContent = `(${total})`;
       $('#filter-clear').hidden = !total;
@@ -215,16 +249,17 @@
       main.innerHTML = `<div class="notfound wrap"><h1 class="h-lg">Product not found</h1><p class="muted">It may have been renamed or removed.</p><a class="btn" href="shop.html">Shop all</a></div>`;
       return;
     }
-    document.title = `${p.name} — ${p.type} — Alier`;
+    document.title = `${p.name} — ${p.type} — Alter`;
     let v = 0;
     let qty = 1;
     const isKit = !!p.contains;
 
     const accordions = [
       p.information && ['Information', `<p>${esc(p.information)}</p>`],
+      p.notes && ['Notes', `<p>${p.notes.map(esc).join(' · ')}</p>`],
       p.benefits && ['Benefits', `<ul>${p.benefits.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`],
       p.ingredients && ['Ingredients', `<p>${esc(p.ingredients)}</p>`],
-      ['Shipping & returns', `<p>Dispatched within one working day. Free standard delivery over $50, and returns within 30 days. <a class="link" href="help.html#shipping">Read more</a></p>`],
+      ['Shipping & returns', `<p>Dispatched within one working day. Free standard delivery over $100, and returns within 30 days. <a class="link" href="help.html#shipping">Read more</a></p>`],
     ].filter(Boolean);
 
     main.innerHTML = `
@@ -271,7 +306,7 @@
             </div>
             <button class="btn btn-lg" id="pdp-add">Add to bag</button>
           </div>
-          <p class="ship">Free shipping over $50 · 30-day returns</p>
+          <p class="ship">Free shipping over $100 · 30-day returns</p>
           <div class="accordion">${accordions.map(([t, b], i) => accHtml(t, b, i === 0)).join('')}</div>
         </div>
       </section>
@@ -281,8 +316,8 @@
           ? `<section class="use section">
               <div class="media reveal"><img src="${p.useImage}" alt="" loading="lazy" width="720" height="760"></div>
               <div class="text reveal">
-                <div><h3>How to use</h3><p>${esc(p.howTo)}</p></div>
-                <div><h3>Texture</h3><p>${esc(p.texture)}</p></div>
+                <div><h3>How to wear</h3><p>${esc(p.howTo)}</p></div>
+                <div><h3>Character</h3><p>${esc(p.texture)}</p></div>
               </div>
             </section>`
           : ''
@@ -290,10 +325,10 @@
 
       <section class="wrap section-tight">
         <ul class="perks reveal">
-          <li><img src="${p.icon}" alt="" width="26" height="24" style="height:24px;width:auto">Built for the heat</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></svg>Sweat resistant</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c4-1 6-5 8-11 2 6 4 10 8 11M6 20h12"/></svg>Lightweight</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 3.2"/></svg>Invisible finish</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Inspired by archetypes</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 6h10v15H7zM10 11h4"/></svg>Eau de parfum</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Unisex</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14"/></svg>Gift-ready box</li>
         </ul>
       </section>
 
@@ -301,7 +336,7 @@
         p.keyIngredients
           ? `<section class="wrap section keys">
               <div class="keys-list reveal">
-                <span class="eyebrow">Key ingredients</span>
+                <span class="eyebrow">The notes</span>
                 ${p.keyIngredients.map((k, i) => `<div class="key${i === 0 ? ' open' : ''}"><button aria-expanded="${i === 0}">${esc(k.name)}</button><div class="panel"><p>${esc(k.text)}</p></div></div>`).join('')}
               </div>
               <div class="media reveal"><img src="${p.ingredientImage}" alt="" loading="lazy" width="700" height="700"></div>
@@ -318,7 +353,7 @@
       }
 
       <section class="wrap section">
-        <div class="section-head"><h2 class="h-md">You may also like</h2><a class="link" href="shop.html">Shop all</a></div>
+        <div class="section-head"><h2 class="h-md">You may also like</h2><a class="btn btn-ghost" href="shop.html">Shop all</a></div>
         <div class="grid">${cards(
           [...PRODUCTS.filter((o) => o.id !== p.id && (isKit ? !!o.contains : (o.contains || []).includes(p.id) || o.step !== 'gift')), ...PRODUCTS]
             .filter((o, i, a) => o.id !== p.id && a.indexOf(o) === i)
@@ -383,7 +418,7 @@
       main.innerHTML = `<div class="notfound wrap"><h1 class="h-lg">Story not found</h1><a class="btn" href="journal.html">Back to the journal</a></div>`;
       return;
     }
-    document.title = `${a.title} — Alier Journal`;
+    document.title = `${a.title} — Alter Journal`;
     const p = product(a.product);
     main.innerHTML = `
       <article class="wrap">
@@ -406,7 +441,7 @@
         </div>
       </article>
       <section class="wrap section">
-        <div class="section-head"><h2 class="h-md">Keep reading</h2><a class="link" href="journal.html">View all</a></div>
+        <div class="section-head"><h2 class="h-md">Keep reading</h2><a class="btn btn-ghost" href="journal.html">View all</a></div>
         <div class="posts">${ARTICLES.filter((x) => x.id !== a.id).slice(0, 3).map(postHtml).join('')}</div>
       </section>`;
   }
@@ -419,7 +454,7 @@
       $('#fav-count').textContent = list.length ? `${list.length} saved` : '';
       el.innerHTML = list.length
         ? cards(list)
-        : `<div class="empty" style="grid-column:1/-1"><img src="assets/svg/icon-cream.svg" alt="" width="44" height="42"><p>Nothing saved yet. Tap the heart on any product to keep it here.</p><a class="btn" href="shop.html">Shop all</a></div>`;
+        : `<div class="empty" style="grid-column:1/-1"><p>Nothing saved yet. Tap the heart on any product to keep it here.</p><a class="btn" href="shop.html">Shop all</a></div>`;
       observe(el);
     };
     document.addEventListener('favs:change', render);

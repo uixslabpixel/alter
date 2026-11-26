@@ -3,54 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alier Storefront</title>
-  <meta name="description" content="Alier is a three-step skincare routine built for the heat: a gel cleanser, an oil-free water-cream and an invisible SPF 50+ PA++++ sunscreen.">
-  <meta name="theme-color" content="#f8f8f0">
+  <title>Alter Storefront</title>
+  <meta name="description" content="Alter is a contemporary fragrance house creating scents inspired by human archetypes: the Rebel, the Nomad, the Collector, the Scholar and the Creator.">
+  <meta name="theme-color" content="#fafafa">
   <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/img/hero-rock.webp">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/hero/box-rebel.webp">
+  <link rel="stylesheet" href="css/styles.css?v=norev1">
 </head>
 <body data-page="home" data-header="overlay">
 
 <main>
-  <!-- Hero: the packaging key visual. The bottle is layered back over the wordmark with a mask. -->
-  <section class="hero" aria-label="Alier">
+  <!-- Hero: layered key visual (wordmark, boxes, shadows, reflections) for parallax -->
+  <section class="hero" aria-label="Alter">
     <div class="hero-art" aria-hidden="true">
       <div class="hero-stage">
-        <img class="hero-photo" src="assets/img/hero-rock.webp" alt="" width="1254" height="1254">
-        <img class="hero-wordmark" src="assets/svg/wordmark.svg" alt="" width="1401" height="341">
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-        <clipPath id="hero-clip" clipPathUnits="objectBoundingBox"><path transform="scale(0.00063979527) translate(752.5 219.532)" d="M0 250.468V297.968H264.5V244.468C264.5 230.868 259.167 220.801 256.5 217.468C245.333 205.968 221.5 181.468 215.5 175.468C209.5 169.468 191.667 167.968 183.5 167.968V130.932C186.3 130.182 188.667 128.31 189.5 127.468C189.768 125.634 190.143 121.368 189.5 118.968C188.857 116.568 185.232 113.968 183.5 112.968V75.4678C183.5 64.9678 176.5 62.9678 173 62.4678C170.2 62.0678 169.5 60.6344 169.5 59.9678C168.428 55.9678 164 53.1168 161 53.1168C158.6 53.1168 157.333 52.3508 157 51.9678V26.4678L174 21.9678C192 17.5678 214.167 20.1344 223 21.9678L232 24.4678L242 13.9678L241.5 11.4677C227.9 -2.13229 181.833 -0.865627 160.5 1.46771C157.167 2.13442 144.9 3.65299 122.5 4.39349C100.1 5.13399 91.8333 10.4183 90.5 12.9679V24.9679C92.9 28.5679 100.167 30.4679 103.5 30.9679V53.1168C97.9 54.6173 93.8333 57.9759 92.5 59.4676V62.4676C87.7 63.6676 81.5 67.301 79 68.9676V114.968C76.6 116.353 74.3333 118.545 73.5 119.468C73.3333 121.846 73.1 126.975 73.5 128.468C73.9 129.96 77 132.423 78.5 133.468V170.968C58.9 172.968 46 180.468 42 183.968C34.8333 191.801 18.5 210.068 10.5 220.468C2.5 230.868 0.166667 244.801 0 250.468Z"/></clipPath>
-      </defs></svg>
-        <div class="hero-front"></div>
+        <!-- Layers exported from Figma "01 · Hero-2x", back to front. data-depth drives the parallax. -->
+        <img class="hl hl-refl" src="assets/hero/refl-nomad.webp" data-col="nomad" alt="" data-depth="0.6" style="left:3.712%;top:65.203%;width:23.343%;aspect-ratio:337.3/533.7" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/refl-collector.webp" data-col="collector" alt="" data-depth="0.6" style="left:20.264%;top:65.000%;width:24.314%;aspect-ratio:351.3/549.7" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/refl-creator.webp" data-col="creator" alt="" data-depth="0.6" style="left:38.469%;top:65.539%;width:23.318%;aspect-ratio:336.9/537.2" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/refl-rebel.webp" data-col="rebel" alt="" data-depth="0.6" style="left:55.869%;top:65.760%;width:23.168%;aspect-ratio:334.8/527.2" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/refl-scholar.webp" data-col="scholar" alt="" data-depth="0.6" style="left:73.104%;top:65.460%;width:23.424%;aspect-ratio:338.5/545.5" loading="lazy">
+        <img class="hl hl-wordmark" src="assets/hero/wordmark.svg" alt="" data-depth="0.15" style="left:7.592%;top:11.216%;width:86.131%;aspect-ratio:1244.6/338.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="nomad" alt="" data-depth="0.6" style="left:4.860%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="collector" alt="" data-depth="0.6" style="left:22.244%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="creator" alt="" data-depth="0.6" style="left:39.628%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="rebel" alt="" data-depth="0.6" style="left:57.011%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="scholar" alt="" data-depth="0.6" style="left:74.395%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-box" src="assets/hero/box-collector.webp" data-col="collector" alt="" data-depth="0.6" style="left:21.060%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
+        <img class="hl hl-box" src="assets/hero/box-creator.webp" data-col="creator" alt="" data-depth="0.6" style="left:38.408%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
+        <img class="hl hl-box" src="assets/hero/box-scholar.webp" data-col="scholar" alt="" data-depth="0.6" style="left:73.104%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
+        <img class="hl hl-box" src="assets/hero/box-rebel.webp" data-col="rebel" alt="" data-depth="0.6" style="left:55.756%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
+        <img class="hl hl-box" src="assets/hero/box-nomad.webp" data-col="nomad" alt="" data-depth="0.6" style="left:3.712%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
       </div>
     </div>
-    <div class="hero-copy">
-      <span class="eyebrow">Skincare, simplified</span>
-      <h1>Built for the heat. Invisible on the skin.</h1>
-      <p>Three lightweight essentials that cleanse, hydrate and protect — through sweat, sun and salt water.</p>
-      <div class="actions">
-        <a class="btn" href="shop.html">Shop the routine</a>
-        <a class="btn btn-ghost" href="#routine">Discover</a>
+    <div class="hero-copy wrap">
+      <div>
+        <span class="eyebrow">Contemporary fragrance house</span>
+        <h1>Wear who you are.</h1>
+      </div>
+      <div>
+        <div class="actions">
+          <a class="btn" href="shop.html">Find your archetype</a>
+          <a class="btn btn-ghost" href="#archetypes">Discover</a>
+        </div>
       </div>
     </div>
-    <a class="hero-scroll" href="#intro" aria-label="Scroll to content"><i></i>Scroll</a>
   </section>
 
   <!-- Statement -->
   <section class="wrap section" id="intro">
     <div class="statement">
       <div class="left reveal">
-        <span class="tricolor" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="eyebrow">The idea</span>
+        <span class="tricolor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
-      <p class="big reveal">Skincare for people who would rather be <em>outside</em>. Lightweight formulas with an invisible finish, made to hold up when the day gets hot, humid and salty.</p>
+      <p class="big reveal">Fragrance as more than a finishing touch. Every Alter bottle is a <em>character</em> — an extension of identity, ambition and self-expression.</p>
     </div>
     <ul class="claims reveal">
-      <li><strong>SPF 50+</strong><span>PA++++ broad-spectrum protection</span></li>
-      <li><strong>0</strong><span>White cast, on every skin tone</span></li>
-      <li><strong>3</strong><span>Steps: cleanse, hydrate, protect</span></li>
-      <li><strong>2 min</strong><span>Morning and night, start to finish</span></li>
+      <li><strong>5</strong><span>Archetypes, one for every side of you</span></li>
+      <li><strong>EDP</strong><span>Eau de parfum, highly concentrated</span></li>
+      <li><strong>5</strong><span>Signature notes in every blend</span></li>
+      <li><strong>10 ml</strong><span>Travel size of every scent</span></li>
     </ul>
   </section>
 
@@ -58,90 +71,86 @@
   <section class="wrap section-tight">
     <div class="section-head">
       <div class="tabs" id="home-tabs" role="tablist">
-        <button role="tab" data-tab="bestsellers" aria-selected="true">Bestsellers</button>
-        <button role="tab" data-tab="kits" aria-selected="false">Kits</button>
+        <button role="tab" data-tab="bestsellers" aria-selected="true">Fragrances</button>
+        <button role="tab" data-tab="kits" aria-selected="false">Sets</button>
       </div>
-      <a class="link" id="home-tabs-link" href="shop.html">Shop all</a>
+      <a class="btn btn-ghost" id="home-tabs-link" href="shop.html">Shop all</a>
     </div>
     <div class="grid" id="home-grid"></div>
   </section>
 
-  <!-- Shop by step -->
-  <section class="wrap section">
+  <!-- Shop by archetype -->
+  <section class="wrap section" id="archetypes">
     <div class="section-head">
-      <h2 class="h-md">Shop by step</h2>
-      <a class="link" href="shop.html">View all</a>
+      <h2 class="h-md">Shop by archetype</h2>
+      <a class="btn btn-ghost" href="shop.html">View all</a>
     </div>
-    <div class="steps">
-      <a class="step-card reveal" href="shop.html?step=cleanse">
-        <i class="bar" style="background:var(--sky)"></i>
-        <img src="assets/img/face-foam.webp" alt="A face being washed with a foaming cleanser" loading="lazy" width="1000" height="1250">
-        <span class="num">01</span><h3>Cleanse</h3><span class="label">Shop cleanse</span>
+    <div class="steps cols-5">
+      <a class="step-card" href="shop.html?step=rebel">
+        <i class="bar" style="background:var(--brand-red)"></i>
+        <img src="assets/img/rebel-model.webp" alt="A woman in a red tee holding The Fearless Rebel" loading="lazy" width="1444" height="1800">
+        <h3>The Rebel</h3><span class="label">Shop the Rebel</span>
       </a>
-      <a class="step-card reveal" style="--d:.08s" href="shop.html?step=hydrate">
-        <i class="bar" style="background:var(--ember)"></i>
-        <img src="assets/img/face-gel.webp" alt="A clear gel moisturiser on a cheek" loading="lazy" width="1000" height="1228">
-        <span class="num">02</span><h3>Hydrate</h3><span class="label">Shop hydrate</span>
+      <a class="step-card" href="shop.html?step=nomad">
+        <i class="bar" style="background:var(--brand-green)"></i>
+        <img src="assets/img/nomad-model.webp" alt="A traveller with a backpack holding The Wandering Nomad" loading="lazy" width="1444" height="1800">
+        <h3>The Nomad</h3><span class="label">Shop the Nomad</span>
       </a>
-      <a class="step-card reveal" style="--d:.16s" href="shop.html?step=protect">
-        <i class="bar" style="background:var(--sun)"></i>
-        <img src="assets/img/face-swipe.webp" alt="Sunscreen being smoothed onto a cheek" loading="lazy" width="1000" height="1250">
-        <span class="num">03</span><h3>Protect</h3><span class="label">Shop protect</span>
+      <a class="step-card" href="shop.html?step=collector">
+        <i class="bar" style="background:var(--brand-gold)"></i>
+        <img src="assets/img/collector-model.webp" alt="A man in a leather jacket holding The Thoughtful Collector" loading="lazy" width="1448" height="1800">
+        <h3>The Collector</h3><span class="label">Shop the Collector</span>
+      </a>
+      <a class="step-card" href="shop.html?step=scholar">
+        <i class="bar" style="background:var(--brand-navy)"></i>
+        <img src="assets/img/scholar-model.webp" alt="A smiling man in glasses holding The Curious Scholar" loading="lazy" width="1444" height="1800">
+        <h3>The Scholar</h3><span class="label">Shop the Scholar</span>
+      </a>
+      <a class="step-card" href="shop.html?step=creator">
+        <i class="bar" style="background:var(--brand-purple)"></i>
+        <img src="assets/img/creator-model.webp" alt="A woman with a hand mirror holding The Dreaming Creator" loading="lazy" width="1448" height="1800">
+        <h3>The Creator</h3><span class="label">Shop the Creator</span>
       </a>
     </div>
   </section>
 
-  <!-- The routine: vector line-up from the packaging system -->
-  <section class="routine" id="routine">
+  <!-- The collection -->
+  <section class="routine" id="collection">
     <div class="routine-head wrap reveal">
-      <span class="eyebrow">The routine</span>
-      <h2 class="h-lg">Three steps. Nothing extra.</h2>
+      <span class="eyebrow">The collection</span>
+      <h2 class="h-lg">Five characters. One label.</h2>
     </div>
-    <div class="lineup">
-      <a href="product.html?id=invisible-shield" class="reveal">
-        <span class="step">Protect</span>
-        <img style="--k:29.65" src="assets/svg/bottle-sunscreen.svg" alt="The Invisible Shield sunscreen tube" width="166" height="427">
-        <span class="cap">The Invisible Shield<small>(Sun Screen)</small></span>
-      </a>
-      <a href="product.html?id=deep-dive" class="reveal" style="--d:.1s">
-        <span class="step">Cleanse</span>
-        <img style="--k:37.5" src="assets/svg/bottle-cleanser.svg" alt="The Deep Dive gel cleanser bottle" width="234" height="540">
-        <span class="cap">The Deep Dive<small>(Gel Cleanser)</small></span>
-      </a>
-      <a href="product.html?id=horizon-water-cream" class="reveal" style="--d:.2s">
-        <span class="step">Hydrate</span>
-        <img style="--k:25.76" src="assets/svg/bottle-cream.svg" alt="The Horizon Water-Cream moisturiser bottle" width="151" height="371">
-        <span class="cap">The Horizon Water-Cream<small>(Moisturizer)</small></span>
-      </a>
-    </div>
+    <figure class="collection-media reveal">
+      <img src="assets/img/lineup.webp" alt="All five Alter boxes and bottles arranged in rows" loading="lazy" width="2891" height="2020">
+    </figure>
+    <nav class="collection-names wrap" aria-label="The archetypes">
+      <a href="product.html?id=fearless-rebel"><i style="background:var(--brand-red)"></i>The Fearless Rebel</a>
+      <a href="product.html?id=wandering-nomad"><i style="background:var(--brand-green)"></i>The Wandering Nomad</a>
+      <a href="product.html?id=thoughtful-collector"><i style="background:var(--brand-gold)"></i>The Thoughtful Collector</a>
+      <a href="product.html?id=curious-scholar"><i style="background:var(--brand-navy)"></i>The Curious Scholar</a>
+      <a href="product.html?id=dreaming-creator"><i style="background:var(--brand-purple)"></i>The Dreaming Creator</a>
+    </nav>
   </section>
 
-  <!-- Sticky split: sunscreen feature -->
+  <!-- Sticky split: featured archetype -->
   <section class="split">
     <div class="split-media">
-      <img src="assets/img/pour.webp" alt="The Invisible Shield being squeezed into an open palm" loading="lazy" width="1000" height="1250">
-      <span class="caption">The Invisible Shield — SPF 50+ PA++++</span>
+      <img src="assets/img/rebel-still.webp" alt="The Fearless Rebel bottle with saffron, vanilla and white flowers" loading="lazy" width="1446" height="1800">
+      <span class="caption">The Fearless Rebel — Eau de Parfum</span>
     </div>
     <div class="split-body">
       <div class="intro reveal">
-        <span class="eyebrow">Shop sun care</span>
-        <h2 class="h-lg">Your invisible daily shield</h2>
-        <p class="lede">It absorbs instantly, leaves zero white cast, and stays comfortable through workouts, commutes and weekends by the water.</p>
+        <span class="eyebrow">Featured archetype</span>
+        <h2 class="h-lg">Made for those who create their own path</h2>
+        <p class="lede">Inspired by defiance and driven by courage. A daring blend for those who challenge expectations and embrace uncertainty.</p>
         <ul class="ticks">
-          <li><span>Protection</span><span>SPF 50+ PA++++</span></li>
-          <li><span>Finish</span><span>Invisible on all skin tones</span></li>
-          <li><span>Feel</span><span>Absorbs in seconds</span></li>
-          <li><span>Wear</span><span>Sweat-resistant</span></li>
+          <li><span>Opening</span><span>Pink Pepper · Incense</span></li>
+          <li><span>Heart</span><span>Leather · Black Pepper</span></li>
+          <li><span>Base</span><span>Oud</span></li>
+          <li><span>Concentration</span><span>Eau de Parfum</span></li>
         </ul>
       </div>
       <div class="mini-card reveal" id="home-feature"></div>
-      <div class="reveal">
-        <div class="stats">
-          <div><strong>97%</strong>Absorbs instantly</div>
-          <div><strong>99%</strong>Zero white cast</div>
-        </div>
-        <p class="footnote">Figures are placeholders for this prototype, taken from the brand’s campaign artwork.</p>
-      </div>
     </div>
   </section>
 
@@ -150,11 +159,11 @@
     <div class="story">
       <div class="text reveal">
         <span class="eyebrow">Our story</span>
-        <h2 class="h-lg">Made for life outside</h2>
-        <p class="lede">For the early surf, the midday run and the long ride home. Alier started with a simple brief: skincare that works as hard as you do, and feels like nothing at all.</p>
+        <h2 class="h-lg">Scent as a statement</h2>
+        <p class="lede">Alter is a contemporary fragrance house that creates scents inspired by human archetypes rather than traditional fragrance families. Designed for those who see fragrance as more than a finishing touch.</p>
         <a class="btn btn-ghost" href="about.html">Discover</a>
       </div>
-      <div class="media reveal"><img src="assets/img/surfer.webp" alt="A surfer carving a wave at golden hour" loading="lazy" width="1536" height="1097"></div>
+      <div class="media reveal"><img src="assets/img/campaign.webp" alt="Five friends, one for each Alter archetype, posing together" loading="lazy" width="2891" height="1956"></div>
     </div>
   </section>
 
@@ -162,7 +171,7 @@
   <section class="wrap section-tight">
     <div class="section-head">
       <h2 class="h-md">From the Journal</h2>
-      <a class="link" href="journal.html">View all</a>
+      <a class="btn btn-ghost" href="journal.html">View all</a>
     </div>
     <div class="posts" id="home-posts"></div>
   </section>
@@ -170,12 +179,12 @@
   <!-- Promos -->
   <section class="wrap section">
     <div class="promos">
-      <a class="promo reveal" href="shop.html?step=kits">
-        <img src="assets/img/sand.webp" alt="The three Alier products standing on sand" loading="lazy" width="2000" height="1368">
-        <div class="body"><h2 class="h-md">Save with kits</h2><span class="btn btn-ghost">Shop now</span></div>
+      <a class="promo reveal" href="product.html?id=discovery-set">
+        <img src="assets/img/tile-5.webp" alt="Four Alter bottles laid out on white paper" loading="lazy" width="776" height="1085">
+        <div class="body"><h2 class="h-md">Not sure yet? Try all five.</h2><span class="btn btn-ghost">Discovery Set</span></div>
       </a>
       <a class="promo dark reveal" style="--d:.08s" href="product.html?id=gift-card">
-        <img src="assets/img/gift.webp" alt="A Alier gift card" loading="lazy" width="1400" height="1400">
+        <img src="assets/img/tile-4.webp" alt="The Alter campaign poster with five friends" loading="lazy" width="776" height="1085">
         <div class="body"><h2 class="h-md">Gift cards</h2><span class="btn btn-light">Discover</span></div>
       </a>
     </div>
@@ -184,7 +193,7 @@
   <!-- Perks -->
   <section class="wrap section-tight">
     <ul class="perks reveal">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 7 19ZM17.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/></svg>Free shipping over $50</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 7 19ZM17.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/></svg>Free shipping over $100</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 11l4 4M4 11h11a5 5 0 0 1 0 10h-3"/></svg>30-day returns</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6s-1-3.5-3.5-3.5S7 6 12 6Zm0 0s1-3.5 3.5-3.5S17 6 12 6Z"/></svg>Gift wrapping</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2.5"/></svg>Secure payment</li>
@@ -193,12 +202,12 @@
 
   <!-- Banner -->
   <section class="banner">
-    <img src="assets/img/wood.webp" alt="The Alier line-up on a wooden shelf in warm light" loading="lazy" width="2000" height="1200">
+    <img src="assets/img/box-stack.webp" alt="All five Alter boxes stacked in warm light" loading="lazy" width="2891" height="1892">
     <div class="body reveal">
-      <span class="eyebrow">The Full Routine</span>
-      <h2 class="h-xl">Take all three. Save $12.</h2>
-      <p>Cleanser, water-cream and sunscreen in one kit.</p>
-      <a class="btn btn-light" href="product.html?id=full-routine">Shop the kit</a>
+      <span class="eyebrow">The Full Collection</span>
+      <h2 class="h-xl">All five archetypes. Save $56.</h2>
+      <p>Every character in full size, in one gift-ready set.</p>
+      <a class="btn btn-light" href="product.html?id=full-collection">Shop the set</a>
     </div>
   </section>
 
@@ -213,7 +222,7 @@
   <!-- Social -->
   <section class="section-tight social">
     <span class="eyebrow muted">Follow us</span>
-    <p class="handle">@alier</p>
+    <p class="handle">@alter</p>
     <div class="tiles" id="tiles" aria-hidden="true"></div>
   </section>
 </main>
@@ -221,7 +230,7 @@
 <footer id="site-footer"></footer>
 
 <script src="js/data.js"></script>
-<script src="js/app.js"></script>
-<script src="js/pages.js"></script>
+<script src="js/app.js?v=norev1"></script>
+<script src="js/pages.js?v=btn1"></script>
 </body>
 </html>

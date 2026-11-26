@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- Mask for the product card hover: an inky blob with splattered edges.
+       Scaled down with mask-size, it eats the box image away from the edges in. -->
+  <filter id="splat" x="-25%" y="-25%" width="150%" height="150%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="11" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <g filter="url(#splat)" fill="#000">
+    <circle cx="50" cy="50" r="36"/>
+    <circle cx="86" cy="34" r="4.5"/>
+    <circle cx="14" cy="62" r="5"/>
+    <circle cx="70" cy="88" r="3.5"/>
+    <circle cx="30" cy="13" r="3"/>
+    <circle cx="90" cy="70" r="2.5"/>
+    <circle cx="10" cy="30" r="2.2"/>
+  </g>
+</svg>

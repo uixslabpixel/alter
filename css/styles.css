@@ -1,55 +1,76 @@
 /* ==========================================================================
-   Alier — storefront styles
+   Alter — storefront styles
+   Design tokens live in :root below; tokens.html shows them all.
    ========================================================================== */
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/instrument-serif-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
-}
+/* Fonts: Inter (with its optical-size axis, which includes the Display cut) + Geist.
+   Served by Google Fonts. @import must stay above every other rule. */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
 :root {
-  /* brand palette, taken from the packaging */
-  --cream: #f8f8f0;
-  --paper: #fefce2;
-  --ink: #492519;
-  --ink-deep: #2f170f;
-  --sky: #b2d1e0;
-  --sun: #f6df91;
-  --ember: #fe7940;
-  --slate: #9fa8b7;
-  --sand: #b4aa8f;
-  --sand-deep: #988e73;
-  --shell: #eeede2;
+  /* ── Brand palette ── */
+  --brand-purple: #7e65c7;
+  --brand-green: #2f7d5c;
+  --brand-navy: #173a6c;
+  --brand-gold: #c69731;
+  --brand-red: #c72827;
 
+  /* ── Neutral scale, anchored on #525252 = 600 ── */
+  --neutral-0: #ffffff;
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717;
+  --neutral-950: #0a0a0a;
+
+  /* ── Role aliases used across this stylesheet ── */
+  --cream: var(--neutral-50);      /* page background */
+  --paper: var(--neutral-0);       /* cards, light text on dark */
+  --ink: var(--neutral-800);       /* main text & dark surfaces */
+  --ink-deep: var(--neutral-900);
+  --shell: var(--neutral-100);     /* soft fills */
+  --slate: var(--neutral-400);
+  --sand: var(--neutral-300);
+  --sand-deep: var(--neutral-500);
+  --haze: var(--neutral-100);
+  --wheat: var(--neutral-100);
+  --wheat-glass: rgba(245, 245, 245, 0.75);  /* neutral-100 at 75% */
+  --cream-rgb: 250, 250, 250;                /* = neutral-50 */
+  --paper-rgb: 255, 255, 255;                /* = neutral-0 */
+  --ink-rgb: 38, 38, 38;                     /* = neutral-800 */
+  --ink-deep-rgb: 23, 23, 23;                /* = neutral-900 */
+  --banner: var(--neutral-700);
+  --sky: var(--brand-purple);
+  --sun: var(--brand-gold);
+  --ember: var(--brand-red);
+
+  /* semantic */
   --text: var(--ink);
-  --muted: rgba(73, 37, 25, 0.58);
-  --line: rgba(73, 37, 25, 0.14);
-  --line-strong: rgba(73, 37, 25, 0.32);
+  --muted: var(--neutral-600);
+  --line: var(--neutral-200);
+  --line-strong: var(--neutral-300);
 
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  /* type
+     --sans  = body    → Geist
+     --serif = heading → Inter Display. The name stays --serif because styles.css
+       uses it for every heading. Inter's optical-size axis turns into the Display
+       cut automatically at 32px and up (font-optical-sizing: auto). */
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Inter', system-ui, sans-serif;
 
+  /* layout & motion */
   --gutter: 20px;
   --radius: 8px;
   --header-h: 60px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 *,
@@ -183,21 +204,17 @@ ol {
 }
 .tricolor {
   display: flex;
-  width: 96px;
+  width: 120px;
   height: 7px;
 }
 .tricolor i {
   flex: 1;
 }
-.tricolor i:nth-child(1) {
-  background: var(--sky);
-}
-.tricolor i:nth-child(2) {
-  background: var(--ink);
-}
-.tricolor i:nth-child(3) {
-  background: var(--sun);
-}
+.tricolor i:nth-child(1) { background: var(--brand-red); }
+.tricolor i:nth-child(2) { background: var(--brand-green); }
+.tricolor i:nth-child(3) { background: var(--brand-gold); }
+.tricolor i:nth-child(4) { background: var(--brand-navy); }
+.tricolor i:nth-child(5) { background: var(--brand-purple); }
 
 /* ---------- layout ---------- */
 .wrap {
@@ -278,7 +295,7 @@ ol {
 .btn-light {
   background: transparent;
   color: var(--paper);
-  border-color: rgba(254, 252, 226, 0.6);
+  border-color: rgba(var(--paper-rgb), 0.6);
 }
 .btn-light:hover {
   background: var(--paper);
@@ -296,21 +313,13 @@ ol {
   pointer-events: none;
 }
 
-/* ---------- reveal on scroll ---------- */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
-  transition-delay: var(--d, 0s);
-}
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-.no-js .reveal {
-  opacity: 1;
-  transform: none;
-}
+/* ---------- reveal on scroll: switched off for now ----------
+   .reveal is still in the markup but has no effect. To bring the "rise through
+   a slot" entrance back, restore these rules and checkReveals() in app.js:
+   .reveal    { clip-path: inset(100% -24px -24px -24px); transform: translateY(56px);
+                transition: clip-path 1.1s var(--ease-expo), transform 1.1s var(--ease-expo);
+                transition-delay: var(--d, 0s); }
+   .reveal.in { clip-path: inset(-24px); transform: none; } */
 
 /* ==========================================================================
    Header
@@ -329,7 +338,7 @@ ol {
 }
 .header.solid,
 .header.scrolled {
-  background: rgba(248, 248, 240, 0.86);
+  background: rgba(var(--cream-rgb), 0.86);
   backdrop-filter: saturate(1.4) blur(14px);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: 0 1px 0 var(--line);
@@ -341,6 +350,26 @@ ol {
 }
 .header nav.right {
   justify-content: flex-end;
+  gap: 28px;
+}
+/* utility links carry a small muted icon before the label */
+.header nav .nav-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-ico svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.nav-ico.bag svg {
+  width: 18px;
 }
 .header nav a,
 .header nav button {
@@ -361,14 +390,16 @@ ol {
 .logo {
   display: block;
   width: 112px;
-  aspect-ratio: 1400.62 / 341.478;
+  aspect-ratio: 1245 / 339;
   background: url('../assets/svg/wordmark-ink.svg') center / contain no-repeat;
-  transition: opacity 0.35s, transform 0.35s var(--ease);
+  clip-path: inset(-10%);
+  transition: clip-path 0.6s var(--ease-expo), translate 0.6s var(--ease-expo);
 }
-/* on the home hero the giant wordmark is the logo until you scroll */
+/* on the home hero the giant wordmark is the logo until you scroll:
+   then it drops down into the header through a slot */
 .header.overlay:not(.scrolled) .logo {
-  opacity: 0;
-  transform: translateY(-6px);
+  clip-path: inset(100% -10% -10% -10%);
+  translate: 0 -100%;
   pointer-events: none;
 }
 .menu-btn {
@@ -409,13 +440,15 @@ ol {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  opacity: 0;
+  --origin: calc(var(--gutter) + 14px) calc(var(--header-h) / 2);
+  clip-path: circle(0 at var(--origin));
   visibility: hidden;
-  transition: opacity 0.3s, visibility 0.3s;
+  transition: clip-path 0.7s var(--ease-expo), visibility 0s 0.7s;
 }
 .menu-open .mobile-menu {
-  opacity: 1;
+  clip-path: circle(150% at var(--origin));
   visibility: visible;
+  transition: clip-path 0.7s var(--ease-expo), visibility 0s;
 }
 .mobile-menu .big a {
   display: block;
@@ -434,84 +467,84 @@ ol {
 /* ==========================================================================
    Hero
    ========================================================================== */
+/* the hero fills the first screen: layered art on top, copy along the bottom */
 .hero {
   position: relative;
-  height: max(100svh, min(93.75vw, 1480px));
-  background: linear-gradient(#c1dbe8, #eae6d8);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
   overflow: hidden;
+  /* the Figma frame's gradient (#F0EFDF → white, slightly tilted) */
+  background: linear-gradient(186deg, #f0efdf 18%, #ffffff 150%);
 }
+/* layered key visual, rebuilt from the Figma frame "01 · Hero-2x" (1445 × 954) */
 .hero-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  /* size container, so the stage can fit both the width and the height left */
+  container-type: size;
 }
 .hero-stage {
+  position: relative;
+  /* fitted to the space left, then enlarged 138%; the overflow is clipped by .hero */
+  /* oversized so the lineup spans the full width; the overflow is clipped by .hero.
+     Centred with margins, not translate: a transform would break the darken blend */
+  --stage-w: calc(min(100cqw, 100cqh * 1445 / 954) * 1.3);
+  width: var(--stage-w);
+  /* nudged up (tuned value). Relative offset, not transform: a transform would break the darken blend */
+  top: -65px;
+  align-self: start;
+  justify-self: start;
+  margin-left: calc((100cqw - var(--stage-w)) / 2);
+  aspect-ratio: 1445 / 954;
+}
+.hl {
   position: absolute;
-  left: 50%;
-  top: 0;
-  width: max(108.5vw, 118svh);
-  aspect-ratio: 1;
-  transform: translate(-50%, calc(-8.7% + 60px));
+  height: auto;
+  max-width: none;
+  will-change: transform;
 }
-.hero-stage > * {
-  position: absolute;
+/* boxes are transparent cut-outs. Reflections are still exported on the
+   cream backdrop, so darken melts that backdrop into the gradient. */
+.hl-refl {
+  mix-blend-mode: darken;
 }
-.hero-photo {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.hl-shadow {
+  mix-blend-mode: multiply;
 }
-.hero-wordmark {
-  left: 6.826%;
-  top: 9.947%;
-  width: 89.61%;
-  height: 21.85%;
-  animation: rise 1.4s var(--ease) both;
-}
-.hero-front {
-  inset: 0;
-  background: url('../assets/img/hero-rock.webp') center / 100% 100% no-repeat;
-  -webkit-clip-path: url(#hero-clip);
-  clip-path: url(#hero-clip);
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(5%);
-  }
-}
+/* no entrance animation: the hero is static on load; only scroll parallax moves it */
+/* centred under the lineup: eyebrow, one-line headline, actions */
 .hero-copy {
-  position: absolute;
-  left: 73.5%;
-  right: var(--gutter);
-  top: min(50svh, 33vw);
-  max-width: 330px;
-  animation: fade-up 1.2s 0.35s var(--ease) both;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0;
+  padding-block: clamp(12px, 1.5vw, 20px) clamp(20px, 2.5vw, 36px);
+}
+.hero-copy .eyebrow {
+  display: inline-block;
 }
 .hero-copy h1 {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(34px, 3.3vw, 50px);
+  font-size: clamp(36px, 4.2vw, 60px);
   line-height: 0.98;
   letter-spacing: -0.035em;
-  margin: 14px 0 16px;
-}
-.hero-copy p {
-  color: rgba(73, 37, 25, 0.78);
-  margin-bottom: 22px;
-  max-width: 30ch;
+  margin: 10px 0 22px;
+  text-wrap: balance;
 }
 .hero-copy .actions {
   display: flex;
+  justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
 }
 .hero-scroll {
   position: absolute;
@@ -523,7 +556,7 @@ ol {
   color: var(--paper);
   font-size: 12px;
   mix-blend-mode: normal;
-  text-shadow: 0 1px 12px rgba(47, 23, 15, 0.35);
+  text-shadow: 0 1px 12px rgba(var(--ink-deep-rgb), 0.35);
 }
 .hero-scroll i {
   display: block;
@@ -549,17 +582,20 @@ ol {
 /* ==========================================================================
    Statement + marquee
    ========================================================================== */
+/* Same 4-column grid as .claims below, so the statement sits on its column lines */
 .statement {
   display: grid;
-  grid-template-columns: 1fr 2.2fr;
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
   align-items: start;
 }
 .statement .left {
   display: grid;
-  gap: 18px;
+  gap: 10px;
 }
 .statement p.big {
+  grid-column: 3 / span 2;
+  padding-left: 16px;
   font-family: var(--serif);
   font-size: clamp(30px, 3.5vw, 50px);
   line-height: 1.06;
@@ -631,11 +667,14 @@ ol {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* grid so the quick-add button can share the image's cell and sit inside it */
 .card {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .card-media {
+  grid-area: 1 / 1;
   position: relative;
   display: block;
   aspect-ratio: 1 / 1.1;
@@ -649,16 +688,20 @@ ol {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.5s var(--ease), transform 1.2s var(--ease);
+  transition: transform 1.2s var(--ease);
 }
-.card-media img.alt {
-  opacity: 0;
+/* hover: the lifestyle photo sits underneath; the box image on top is eaten
+   away by a morphing ink splatter. The mask itself is an animated SVG that
+   app.js swaps in on pointer over/out; here we only size it to the card. */
+.card-media img:not(.alt) {
+  z-index: 1;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .card:hover .card-media img {
   transform: scale(1.035);
-}
-.card:hover .card-media img.alt {
-  opacity: 1;
 }
 .badge {
   position: absolute;
@@ -684,16 +727,19 @@ ol {
   display: grid;
   place-items: center;
   border-radius: 50%;
+  /* one style everywhere: white heart on a dark glass disc */
+  background: rgba(var(--ink-rgb), 0.18);
+  backdrop-filter: blur(6px);
   transition: transform 0.25s var(--ease), background 0.25s;
 }
 .fav:hover {
-  background: rgba(254, 252, 226, 0.7);
+  background: rgba(var(--ink-rgb), 0.32);
 }
 .fav svg {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--paper);
   stroke-width: 1.4;
   transition: fill 0.2s;
 }
@@ -710,23 +756,25 @@ ol {
   }
 }
 .quick {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
+  grid-area: 1 / 1;
+  align-self: end;
+  position: relative;
+  margin: 0 10px 10px;
   z-index: 2;
   min-height: 38px;
   border-radius: 6px;
-  background: rgba(254, 252, 226, 0.94);
-  backdrop-filter: blur(6px);
+  /* dark glass over the lifestyle photo */
+  background: rgba(var(--ink-rgb), 0.45);
+  backdrop-filter: blur(10px);
+  color: var(--paper);
   font-size: 13px;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.3s, transform 0.3s var(--ease), background 0.2s, color 0.2s;
+  clip-path: inset(100% 0 0 0 round 6px);
+  transform: translateY(12px);
+  transition: clip-path 0.5s var(--ease-expo), transform 0.5s var(--ease-expo), background 0.2s, color 0.2s;
 }
 .card:hover .quick,
 .quick:focus-visible {
-  opacity: 1;
+  clip-path: inset(0 round 6px);
   transform: none;
 }
 .quick:hover {
@@ -789,20 +837,13 @@ ol {
   content: '';
   position: absolute;
   inset: 45% 0 0 0;
-  background: linear-gradient(transparent, rgba(47, 23, 15, 0.55));
+  background: linear-gradient(transparent, rgba(var(--ink-deep-rgb), 0.55));
 }
 .step-card .bar {
   position: absolute;
   inset: 0 0 auto 0;
   height: 10px;
   z-index: 1;
-}
-.step-card .num {
-  position: absolute;
-  top: 26px;
-  left: 18px;
-  z-index: 1;
-  font-size: 12px;
 }
 .step-card .label {
   position: absolute;
@@ -814,10 +855,11 @@ ol {
   align-items: center;
   justify-content: center;
   min-height: 40px;
-  border: 1px solid rgba(254, 252, 226, 0.55);
   border-radius: 6px;
+  /* dark glass, same as the product card quick-add */
+  background: rgba(var(--ink-rgb), 0.45);
   font-size: 13px;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(10px);
   transition: background 0.3s, color 0.3s;
 }
 .step-card:hover .label {
@@ -841,8 +883,8 @@ ol {
    ========================================================================== */
 .routine {
   position: relative;
-  background: linear-gradient(#b4aa8f, #988e73);
-  color: #e9dec0;
+  background: var(--neutral-900);
+  color: var(--neutral-300);
   overflow: hidden;
 }
 .routine-head {
@@ -853,58 +895,47 @@ ol {
   color: var(--paper);
   margin-top: 12px;
 }
-.lineup {
-  position: relative;
+.steps.cols-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+.collection-media {
+  margin: clamp(32px, 4vw, 56px) var(--gutter) 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.collection-media img {
+  width: 100%;
+  height: auto;
+}
+.collection-names {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(28px, 8vw, 130px);
-  padding: clamp(40px, 5vw, 70px) var(--gutter) clamp(56px, 6vw, 90px);
-}
-.lineup::before {
-  /* the shelf line from the packaging illustration */
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(clamp(56px, 6vw, 90px) + 76px + 2vw);
-  height: 1px;
-  background: rgba(233, 222, 192, 0.75);
-}
-.lineup a {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  gap: 10px 32px;
+  padding-block: 28px clamp(56px, 6vw, 90px);
   font-size: clamp(13px, 1.15vw, 16.5px);
-  line-height: 1.4;
 }
-.lineup .step {
-  margin-bottom: clamp(20px, 3.4vw, 54px);
-}
-.lineup img {
-  position: relative;
-  width: auto;
-  height: calc(var(--k) * 1vw * var(--s, 1));
-  max-height: calc(var(--k) * 14.4px);
-  transition: transform 0.6s var(--ease);
-  filter: drop-shadow(0 18px 18px rgba(47, 23, 15, 0.12));
-}
-.lineup a:hover img {
-  transform: translateY(-10px);
-}
-.lineup .cap {
-  height: 76px;
-  padding-top: 26px;
+.collection-names a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   transition: color 0.3s;
 }
-.lineup a:hover .cap {
+.collection-names a:hover {
   color: var(--paper);
 }
-.lineup .cap small {
-  display: block;
-  font-size: inherit;
+.collection-names i {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.steps.cols-5 .step-card {
+  aspect-ratio: 1 / 1.5;
+}
+.steps.cols-5 .step-card h3 {
+  font-size: clamp(22px, 2.2vw, 34px);
+  left: 14px;
 }
 
 /* ==========================================================================
@@ -934,7 +965,7 @@ ol {
   bottom: 18px;
   color: var(--paper);
   font-size: 12px;
-  text-shadow: 0 1px 10px rgba(47, 23, 15, 0.4);
+  text-shadow: 0 1px 10px rgba(var(--ink-deep-rgb), 0.4);
 }
 .split-body {
   padding: clamp(80px, 12vw, 180px) clamp(24px, 8vw, 130px);
@@ -1054,7 +1085,7 @@ ol {
 .chip {
   padding: 4px 8px;
   border-radius: 4px;
-  background: rgba(73, 37, 25, 0.07);
+  background: rgba(var(--ink-rgb), 0.07);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1109,7 +1140,7 @@ ol {
   content: '';
   position: absolute;
   inset: 55% 0 0;
-  background: linear-gradient(transparent, rgba(248, 248, 240, 0.92));
+  background: linear-gradient(transparent, rgba(var(--cream-rgb), 0.92));
 }
 .promo .body {
   z-index: 1;
@@ -1121,7 +1152,7 @@ ol {
   content: '';
   position: absolute;
   inset: 50% 0 0;
-  background: linear-gradient(transparent, rgba(47, 23, 15, 0.5));
+  background: linear-gradient(transparent, rgba(var(--ink-deep-rgb), 0.5));
 }
 .promo.dark .body {
   z-index: 1;
@@ -1163,7 +1194,7 @@ ol {
   align-items: flex-end;
   color: var(--paper);
   overflow: hidden;
-  background: #5b3a26;
+  background: var(--banner);
 }
 .banner > img {
   position: absolute;
@@ -1176,7 +1207,7 @@ ol {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(47, 23, 15, 0.5), transparent 55%);
+  background: linear-gradient(90deg, rgba(var(--ink-deep-rgb), 0.5), transparent 55%);
 }
 .banner .body {
   position: relative;
@@ -1188,7 +1219,7 @@ ol {
   max-width: 560px;
 }
 .banner p {
-  color: rgba(254, 252, 226, 0.85);
+  color: rgba(var(--paper-rgb), 0.85);
   font-size: 16px;
 }
 
@@ -1327,7 +1358,7 @@ ol {
 .input:focus {
   outline: none;
   border-color: var(--ink);
-  background: rgba(254, 252, 226, 0.6);
+  background: rgba(var(--paper-rgb), 0.6);
 }
 textarea.input {
   padding-block: 12px;
@@ -1396,7 +1427,7 @@ textarea.input {
 }
 .footer-word {
   width: 100%;
-  aspect-ratio: 1400.62 / 341.478;
+  aspect-ratio: 1245 / 339;
   margin-top: 36px;
   background: url('../assets/svg/wordmark-ink.svg') center / contain no-repeat;
 }
@@ -1408,7 +1439,7 @@ textarea.input {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(47, 23, 15, 0.38);
+  background: rgba(var(--ink-deep-rgb), 0.38);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.4s, visibility 0.4s;
@@ -1452,7 +1483,7 @@ textarea.input {
   transition: background 0.2s;
 }
 .x:hover {
-  background: rgba(73, 37, 25, 0.08);
+  background: rgba(var(--ink-rgb), 0.08);
 }
 .x svg {
   width: 14px;
@@ -1709,13 +1740,12 @@ textarea.input {
   display: grid;
   place-items: center;
   padding: 20px;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.4s, visibility 0.4s;
+  transition: visibility 0s 0.6s;
 }
 .modal.open {
-  opacity: 1;
   visibility: visible;
+  transition: visibility 0s;
 }
 .modal-card {
   position: relative;
@@ -1726,12 +1756,12 @@ textarea.input {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--cream);
-  transform: translateY(14px);
-  transition: transform 0.5s var(--ease);
-  box-shadow: 0 30px 80px -30px rgba(47, 23, 15, 0.5);
+  /* opens like a shutter from its middle */
+  clip-path: inset(50% 0 50% 0 round var(--radius));
+  transition: clip-path 0.6s var(--ease-expo);
 }
 .modal.open .modal-card {
-  transform: none;
+  clip-path: inset(0 round var(--radius));
 }
 .modal-card > img {
   width: 100%;
@@ -1774,14 +1804,12 @@ textarea.input {
   background: var(--ink);
   color: var(--paper);
   font-size: 13px;
-  transform: translate(-50%, 20px);
-  opacity: 0;
+  transform: translate(-50%, calc(100% + 40px));
   pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s var(--ease);
+  transition: transform 0.5s var(--spring);
   white-space: nowrap;
 }
 .toast.show {
-  opacity: 1;
   transform: translate(-50%, 0);
 }
 
@@ -1940,11 +1968,11 @@ textarea.input {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 99px;
-  background: rgba(73, 37, 25, 0.07);
+  background: rgba(var(--ink-rgb), 0.07);
   font-size: 12px;
 }
 .active-filters button:hover {
-  background: rgba(73, 37, 25, 0.14);
+  background: rgba(var(--ink-rgb), 0.14);
 }
 
 /* ==========================================================================
@@ -2005,17 +2033,21 @@ textarea.input {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.5s var(--ease);
+  /* the next image wipes in from the right over the current one;
+     the old one is only cut away after the wipe has covered it */
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.8s var(--ease-expo) 0.8s;
 }
 .stage img.on {
-  opacity: 1;
+  z-index: 1;
+  clip-path: inset(0);
+  transition-delay: 0s;
 }
 .stage .bar {
   position: absolute;
   inset: 0 0 auto 0;
   height: 10px;
-  z-index: 1;
+  z-index: 2;
 }
 .buy {
   padding-top: 8px;
@@ -2030,6 +2062,11 @@ textarea.input {
 .buy .fav {
   position: static;
   margin: -4px -8px 0 0;
+  /* same disc, darker: here it sits on the light page, not on a photo */
+  background: rgba(var(--ink-rgb), 0.78);
+}
+.buy .fav:hover {
+  background: var(--ink);
 }
 .buy h1 {
   font-family: var(--serif);
@@ -2078,7 +2115,7 @@ textarea.input {
   border-color: var(--ink);
 }
 .opt[aria-pressed='true'] {
-  background: rgba(73, 37, 25, 0.09);
+  background: rgba(var(--ink-rgb), 0.09);
   border-color: var(--ink);
 }
 .buy-row {
@@ -2497,31 +2534,6 @@ textarea.input {
   }
 }
 
-@media (min-width: 861px) and (max-width: 1100px) {
-  /* not enough clear sky beside the bottle: the copy moves under the image */
-  .hero {
-    height: auto;
-    background: var(--cream);
-  }
-  .hero-art {
-    position: relative;
-    inset: auto;
-    height: 93.75vw;
-    background: linear-gradient(#c1dbe8, #eae6d8);
-  }
-  .hero-stage {
-    width: 108.5vw;
-  }
-  .hero-copy {
-    position: static;
-    max-width: 560px;
-    padding: 40px var(--gutter) 0;
-  }
-  .hero-scroll {
-    display: none;
-  }
-}
-
 @media (max-width: 860px) {
   :root {
     --gutter: 16px;
@@ -2538,42 +2550,27 @@ textarea.input {
     display: block;
   }
   .header.overlay:not(.scrolled) .logo {
-    opacity: 1;
-    transform: none;
+    clip-path: inset(-10%);
+    translate: 0 0;
     pointer-events: auto;
   }
 
-  /* hero: zoom into the products, copy sits underneath */
-  .hero {
-    height: auto;
-    background: var(--cream);
-  }
-  .hero-art {
-    position: relative;
-    inset: auto;
-    height: calc(152vw + 54px);
-    background: linear-gradient(#c1dbe8, #eae6d8);
-  }
-  .hero-stage {
-    left: -38vw;
-    width: 190vw;
-    transform: translateY(calc(-8.7% + 54px));
-  }
+  /* hero: copy stacks under the image */
   .hero-copy {
-    position: static;
-    max-width: none;
-    padding: 28px var(--gutter) 8px;
+    grid-template-columns: 1fr;
+    padding-top: 28px;
   }
   .hero-copy h1 {
-    font-size: 44px;
-  }
-  .hero-scroll {
-    display: none;
+    font-size: 40px;
   }
 
   .statement {
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+  .statement p.big {
+    grid-column: auto;
+    padding-left: 0;
   }
   .claims {
     grid-template-columns: 1fr 1fr;
@@ -2605,22 +2602,16 @@ textarea.input {
     display: flex;
     margin-top: 20px;
   }
-  .steps {
-    grid-template-columns: 1fr;
+  .steps,
+  .steps.cols-5 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .steps.cols-5 .step-card:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 1.4 / 1;
   }
   .step-card {
     aspect-ratio: 1 / 1.05;
-  }
-  .lineup {
-    gap: 14px;
-    --s: 1.7;
-  }
-  .lineup::before {
-    bottom: calc(clamp(56px, 6vw, 90px) + 92px + 3vw);
-  }
-  .lineup .cap {
-    height: 92px;
-    padding-top: 22px;
   }
   .split {
     grid-template-columns: 1fr;
@@ -2773,7 +2764,7 @@ textarea.input {
     scroll-behavior: auto !important;
   }
   .reveal {
-    opacity: 1;
+    clip-path: none;
     transform: none;
   }
 }

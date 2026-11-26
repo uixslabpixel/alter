@@ -1,10 +1,10 @@
-/* Alier — shared storefront behaviour.
+/* Alter — shared storefront behaviour.
    Builds the header, footer, bag drawer, search and welcome offer on every page,
    and exposes a small API (window.Shop) for the page scripts. */
 (function () {
   'use strict';
 
-  const { PRODUCTS, STEPS, ARTICLES, FREE_SHIPPING, PROMOS } = window.ALIER;
+  const { PRODUCTS, STEPS, ARTICLES, FREE_SHIPPING, PROMOS } = window.ALTER;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,9 +32,9 @@
 
   /* ---------- bag ---------- */
   const state = {
-    cart: read('alier.cart', []).filter((l) => product(l.id) && product(l.id).variants[l.v]),
-    favs: read('alier.favs', []).filter((id) => product(id)),
-    promo: read('alier.promo', null),
+    cart: read('alter.cart', []).filter((l) => product(l.id) && product(l.id).variants[l.v]),
+    favs: read('alter.favs', []).filter((id) => product(id)),
+    promo: read('alter.promo', null),
   };
   if (state.promo && !PROMOS[state.promo]) state.promo = null;
 
@@ -47,8 +47,8 @@
   const cartSubtotal = () => state.cart.reduce((n, l) => n + lineInfo(l).total, 0);
 
   function saveCart() {
-    write('alier.cart', state.cart);
-    write('alier.promo', state.promo);
+    write('alter.cart', state.cart);
+    write('alter.promo', state.promo);
     renderCart();
     document.dispatchEvent(new CustomEvent('cart:change'));
   }
@@ -70,7 +70,7 @@
   function toggleFav(id) {
     if (isFav(id)) state.favs = state.favs.filter((f) => f !== id);
     else state.favs.push(id);
-    write('alier.favs', state.favs);
+    write('alter.favs', state.favs);
     $$(`.fav[data-fav="${id}"]`).forEach((b) => b.setAttribute('aria-pressed', String(isFav(id))));
     updateCounts();
     document.dispatchEvent(new CustomEvent('favs:change'));
@@ -79,6 +79,10 @@
 
   /* ---------- templates ---------- */
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 6.2-8.5 11.1-8.5 11.1Z"/></svg>';
+  // small line icons for the header utilities (Figma: Search / heart / cart)
+  const ICON_SEARCH = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>';
+  const ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 6.2-8.5 11.1-8.5 11.1Z"/></svg>';
+  const ICON_BAG = '<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M1 1.5h3l2 10h10.5l2-7H5"/><circle cx="7.5" cy="15.5" r="1.2"/><circle cx="15" cy="15.5" r="1.2"/></svg>';
   const CLOSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m1 1 12 12M13 1 1 13"/></svg>';
 
   function priceHtml(p, v = 0) {
@@ -111,11 +115,100 @@
     </article>`;
   }
 
+  /* ---------- card hover: morphing ink splatter ----------
+     The box image is masked by an animated SVG (built below as a data URL).
+     Its blobs shrink at different speeds and drift toward the centre, and the
+     turbulence that roughens their edges changes while they shrink, so the
+     edge boils and spreads instead of just scaling. A new data URL restarts
+     the SVG's own timeline; a negative `begin` lets a reversal pick up from
+     wherever the previous run had got to. */
+  // tuned values: duration (ms), easing (cubic-bezier), edge raggedness
+  const SPLAT = {
+    ms: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 500,
+    ease: '0.65 0 0.35 1',
+    intensity: 0.4, // multiplies the noise displacement on the blob edges
+  };
+  // [cx, cy, r, share of the run it takes to vanish] in a 100 x 110 card
+  const SPLAT_BLOBS = [
+    [50, 55, 0, 1], // r is set per run: just past the corners (74 away) plus the splatter reach
+    [16, 18, 17, 0.62],
+    [86, 22, 15, 0.7],
+    [90, 82, 16, 0.58],
+    [12, 90, 14, 0.72],
+    [54, 6, 11, 0.55],
+    [44, 106, 12, 0.6],
+    [24, 58, 10, 0.8],
+    [78, 50, 9, 0.85],
+  ];
+
+  function splatSvg(out, beginMs) {
+    const SPLAT_MS = SPLAT.ms;
+    const SPLINE = `calcMode="spline" keyTimes="0;1" keySplines="${SPLAT.ease}"`;
+    const seed = Math.floor(Math.random() * 999);
+    const at = `begin="${beginMs}ms" fill="freeze"`;
+    const k = SPLAT.intensity;
+    const d = (v) => Math.round(v * k); // displacement scaled by intensity
+    const blobs = SPLAT_BLOBS.map(([cx, cy, r, share], i) => {
+      if (i === 0) r = 74 + d(9); // big blob covers the card even with ragged edges
+      const dur = Math.round(SPLAT_MS * share);
+      // out: shrink and drift inward; in: the reverse, ending where it started
+      const rv = out ? `${r};0` : `0;${r}`;
+      const mx = ((cx + 50) / 2).toFixed(1);
+      const my = ((cy + 55) / 2).toFixed(1);
+      const xv = out ? `${cx};${mx}` : `${mx};${cx}`;
+      const yv = out ? `${cy};${my}` : `${my};${cy}`;
+      const begin = out ? beginMs : beginMs + (SPLAT_MS - dur); // grow back last-in-first-out
+      const a = `dur="${dur}ms" begin="${begin}ms" fill="freeze" ${SPLINE}`;
+      return `<circle cx="${cx}" cy="${cy}" r="${out ? r : 0}">` +
+        `<animate attributeName="r" values="${rv}" ${a}/>` +
+        `<animate attributeName="cx" values="${xv}" ${a}/>` +
+        `<animate attributeName="cy" values="${yv}" ${a}/></circle>`;
+    }).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" preserveAspectRatio="none">` +
+      `<filter id="s" x="-30%" y="-30%" width="160%" height="160%">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="${seed}">` +
+      `<animate attributeName="baseFrequency" values="0.03;0.075" dur="${SPLAT_MS}ms" ${at}/></feTurbulence>` +
+      `<feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G">` +
+      `<animate attributeName="scale" values="${d(14)};${d(34)};${d(18)}" keyTimes="0;0.5;1" dur="${SPLAT_MS}ms" ${at}/></feDisplacementMap>` +
+      `</filter><g filter="url(#s)">${blobs}</g></svg>`;
+  }
+
+  function splat(card, out) {
+    const img = card.querySelector('.card-media img:not(.alt)');
+    if (!img) return;
+    const SPLAT_MS = SPLAT.ms;
+    const now = performance.now();
+    const prev = img._splat;
+    // progress already made in the opposite direction, so a reversal is seamless
+    const done = prev && prev.out !== out ? Math.max(0, 1 - Math.min(1, (now - prev.start) / SPLAT_MS)) : 0;
+    const beginMs = -Math.round(done * SPLAT_MS);
+    img._splat = { out, start: now + beginMs };
+    clearTimeout(img._splatEnd);
+    const url = `url("data:image/svg+xml,${encodeURIComponent(splatSvg(out, beginMs))}")`;
+    img.style.webkitMaskImage = url;
+    img.style.maskImage = url;
+    // back at rest: drop the mask so the box is a plain image again
+    if (!out) {
+      img._splatEnd = setTimeout(() => {
+        img.style.webkitMaskImage = '';
+        img.style.maskImage = '';
+        img._splat = null;
+      }, SPLAT_MS + beginMs + 80);
+    }
+  }
+  for (const [type, out] of [['pointerover', true], ['pointerout', false]]) {
+    document.addEventListener(type, (e) => {
+      const card = e.target.closest && e.target.closest('.card');
+      if (!card || card.contains(e.relatedTarget)) return;
+      splat(card, out);
+    });
+  }
+
   /* ---------- chrome ---------- */
   const page = document.body.dataset.page || '';
   const NAV = [
     ['Shop', 'shop.html', 'shop'],
-    ['Kits', 'shop.html?step=kits', 'kits'],
+    ['Sets', 'shop.html?step=sets', 'kits'],
     ['About', 'about.html', 'about'],
     ['Journal', 'journal.html', 'journal'],
   ];
@@ -130,11 +223,11 @@
         <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
         ${NAV.map(([l, h, k]) => `<a href="${h}"${k === 'kits' ? '' : cur(k)}>${l}</a>`).join('')}
       </nav>
-      <a class="logo" href="index.html" aria-label="Alier — home"></a>
+      <a class="logo" href="index.html" aria-label="Alter — home"></a>
       <nav class="right" aria-label="Utilities">
-        <button class="hide-m" data-open="search">Search</button>
-        <a class="hide-m" href="favorites.html"${cur('favorites')}>Favorites <span data-count="favs"></span></a>
-        <button data-open="bag">Bag (<span data-count="cart">0</span>)</button>
+        <button class="hide-m nav-ico" data-open="search">${ICON_SEARCH}Search</button>
+        <a class="hide-m nav-ico" href="favorites.html"${cur('favorites')}>${ICON_HEART}<span>Favorites <span data-count="favs"></span></span></a>
+        <button class="nav-ico bag" data-open="bag">${ICON_BAG}<span>Bag (<span data-count="cart">0</span>)</span></button>
       </nav>`;
     document.body.prepend(header);
 
@@ -169,12 +262,12 @@
       </section>
       <div class="footer-main">
         <div class="footer-brand">
-          <a class="logo" href="index.html" aria-label="Alier — home"></a>
-          <p>Built for the heat. Invisible on the skin.</p>
+          <a class="logo" href="index.html" aria-label="Alter — home"></a>
+          <p>Wear who you are. Or who you choose to become.</p>
         </div>
         <div class="footer-cols">
           <div><h4>Shop</h4>
-            <a href="shop.html">All products</a><a href="shop.html?step=cleanse">Cleanse</a><a href="shop.html?step=hydrate">Hydrate</a><a href="shop.html?step=protect">Protect</a><a href="shop.html?step=kits">Kits</a></div>
+            <a href="shop.html">All fragrances</a><a href="shop.html?step=rebel">The Rebel</a><a href="shop.html?step=nomad">The Nomad</a><a href="shop.html?step=collector">The Collector</a><a href="shop.html?step=scholar">The Scholar</a><a href="shop.html?step=creator">The Creator</a><a href="shop.html?step=sets">Sets</a></div>
           <div><h4>Company</h4>
             <a href="about.html">About us</a><a href="about.html#values">Values</a><a href="journal.html">Journal</a><a href="product.html?id=gift-card">Gift cards</a></div>
           <div><h4>Help</h4>
@@ -184,7 +277,7 @@
         </div>
       </div>
       <div class="footer-base">
-        <span>©${new Date().getFullYear()} Alier</span>
+        <span>©${new Date().getFullYear()} Alter</span>
         <span>Prototype storefront — no real orders are taken.</span>
       </div>
       <div class="footer-word" aria-hidden="true"></div>`;
@@ -254,8 +347,7 @@
     if (!count) {
       lines.innerHTML = `
         <div class="empty">
-          <img src="assets/svg/icon-cleanser.svg" alt="" width="44" height="39">
-          <p>Your bag is empty. Start with the three-step routine.</p>
+          <p>Your bag is empty. Start by finding your archetype.</p>
           <a class="btn" href="shop.html">Shop all</a>
         </div>`;
       $('[data-foot]').hidden = true;
@@ -337,16 +429,16 @@
     const out = $('[data-results]');
     q = q.trim().toLowerCase();
     if (!q) {
-      out.innerHTML = `<h4>Popular</h4><div class="search-suggest">${['Sunscreen', 'Cleanser', 'Moisturizer', 'Kits', 'SPF 50+']
+      out.innerHTML = `<h4>Popular</h4><div class="search-suggest">${['Rebel', 'Nomad', 'Leather', 'Vanilla', 'Discovery']
         .map((s) => `<button class="pill" data-suggest="${s}">${s}</button>`)
         .join('')}</div>`;
       return;
     }
     const hit = (text) => text.toLowerCase().includes(q);
-    const products = PRODUCTS.filter((p) => hit([p.name, p.type, stepLabel(p), p.short, (p.benefits || []).join(' ')].join(' ')));
+    const products = PRODUCTS.filter((p) => hit([p.name, p.type, stepLabel(p), p.short, (p.benefits || []).join(' '), (p.notes || []).join(' ')].join(' ')));
     const posts = ARTICLES.filter((a) => hit([a.title, a.tags.join(' '), a.excerpt].join(' ')));
     if (!products.length && !posts.length) {
-      out.innerHTML = `<p class="muted">No results for “${esc(q)}”. Try “sunscreen” or “kit”.</p>`;
+      out.innerHTML = `<p class="muted">No results for “${esc(q)}”. Try “rebel” or “vanilla”.</p>`;
       return;
     }
     out.innerHTML =
@@ -366,13 +458,13 @@
 
   /* ---------- welcome offer (home only, once) ---------- */
   function welcomeOffer() {
-    if (page !== 'home' || read('alier.welcome', false)) return;
+    if (page !== 'home' || read('alter.welcome', false)) return;
     document.body.insertAdjacentHTML(
       'beforeend',
       `
       <div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div class="modal-card">
-          <img src="assets/img/solo-sunscreen.webp" alt="" width="300" height="360">
+          <img src="assets/img/creator-still.webp" alt="" width="300" height="360">
           <div class="body">
             <span class="eyebrow muted">Welcome offer</span>
             <h2 class="h-md" id="welcome-title">Enjoy 10% off your first order</h2>
@@ -392,7 +484,7 @@
     const dismiss = () => {
       modal.classList.remove('open');
       $('.scrim').classList.remove('show');
-      write('alier.welcome', true);
+      write('alter.welcome', true);
     };
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('[data-dismiss]')) dismiss();
@@ -440,32 +532,19 @@
       return say('Thanks — we will get back to you within two working days.', true);
     }
     if (kind === 'welcome') {
-      write('alier.welcome', true);
+      write('alter.welcome', true);
       form.innerHTML = `<p>Use this code in your bag:</p><p style="margin-top:10px"><span class="code">WELCOME10</span></p>`;
       return;
     }
     form.reset();
-    say('You are on the list. Welcome to Alier.', true);
+    say('You are on the list. Welcome to Alter.', true);
   }
 
   /* ---------- reveal ---------- */
-  let io;
+  /* Scroll-triggered reveals are switched off for now: every .reveal is
+     marked as shown straight away (see the note in css/styles.css). */
   function observe(root = document) {
-    const els = $$('.reveal:not(.in)', root);
-    if (!('IntersectionObserver' in window)) return els.forEach((el) => el.classList.add('in'));
-    io =
-      io ||
-      new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add('in');
-              io.unobserve(e.target);
-            }
-          }),
-        { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
-      );
-    els.forEach((el) => io.observe(el));
+    $$('.reveal:not(.in)', root).forEach((el) => el.classList.add('in'));
   }
 
   /* ---------- global events ---------- */
@@ -528,8 +607,8 @@
     });
     // keep several open tabs in sync
     window.addEventListener('storage', (e) => {
-      if (e.key === 'alier.cart') {
-        state.cart = read('alier.cart', []);
+      if (e.key === 'alter.cart') {
+        state.cart = read('alter.cart', []);
         renderCart();
       }
     });
