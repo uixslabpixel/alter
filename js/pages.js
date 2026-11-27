@@ -66,8 +66,48 @@
     update();
   }
 
+  /* Hero entrance (CSS in styles.css, "entrance"). Runs once the hero's layers have
+     loaded; on a slow connection (2.5s) or when the page opens scrolled down, the
+     hero just shows without it. */
+  function heroIntro() {
+    const root = document.documentElement;
+    const hero = $('.hero');
+    const stage = $('.hero-stage');
+    const show = () => {
+      root.classList.remove('hero-intro');
+      hero && hero.removeAttribute('data-anim');
+    };
+    if (!root.classList.contains('hero-intro') || !hero || !stage) return show();
+    if (scrollY > innerHeight / 2) return show();
+
+    const start = () => {
+      if (hero.dataset.anim || !root.classList.contains('hero-intro')) return;
+      // every layer scales about the centre box's middle (50% / 58% of the stage)
+      const s = stage.getBoundingClientRect();
+      const ox = s.left + s.width * 0.5;
+      const oy = s.top + s.height * 0.58;
+      hero.querySelectorAll('.hl').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--ox', `${ox - r.left}px`);
+        el.style.setProperty('--oy', `${oy - r.top}px`);
+      });
+      hero.dataset.anim = 'in';
+      // once everything has settled, drop the animation so the hero is plain again
+      setTimeout(show, 2600);
+    };
+    const loaded = [...hero.querySelectorAll('img')].map((img) =>
+      img.complete ? null : new Promise((done) => {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      })
+    );
+    Promise.all(loaded).then(start);
+    setTimeout(() => { if (!hero.dataset.anim) show(); }, 2500);
+  }
+
   /* ====================================================================== home */
   function home() {
+    heroIntro();
     heroParallax();
     // tabbed product row
     const sets = {
@@ -216,8 +256,11 @@
       const only = sel.step.length === 1 && !sel.collection.length && !sel.price.length ? STEPS[sel.step[0]] : null;
       const coll = !sel.step.length && sel.collection.length === 1 && !sel.price.length ? COLLECTIONS[sel.collection[0]] : null;
       $('#shop-title').textContent = only ? only.label : coll || 'Shop All';
-      $('#shop-lede').textContent = only ? only.blurb : 'Five fragrances inspired by human archetypes. Find the character that feels like you — or the one you want to become.';
-      $('#shop-image').src = only ? only.image : 'assets/img/lineup.webp';
+      // poster colours and box follow the archetype; everything else is ink with the stack
+      const step = only ? sel.step[0] : null;
+      const lead = step && PRODUCTS.find((p) => p.step === step && !p.contains);
+      $('.shop-hero').style.setProperty('--tint', lead ? lead.tint : 'var(--ink-deep)');
+      $('#shop-image').src = lead ? lead.card : step === 'gift' ? 'assets/img/tile-4.webp' : 'assets/img/box-stack.webp';
       document.title = `${only ? only.label : coll || 'Shop All'} — Alter`;
 
       $('#filter-count').textContent = `(${total})`;
@@ -303,43 +346,48 @@
       ['Shipping & returns', `<p>Dispatched within one working day. Free standard delivery over $100, and returns within 30 days. <a class="link" href="help.html#shipping">Read more</a></p>`],
     ].filter(Boolean);
 
+    const PERKS = [
+      ['Inspired by archetypes', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'],
+      ['Eau de parfum', '<path d="M9 3h6v3H9zM7 6h10v15H7zM10 11h4"/>'],
+      ['Unisex', '<path d="M12 3v18M3 12h18"/>'],
+      ['Gift-ready box', '<path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14"/>'],
+    ];
+    const notes = p.keyIngredients || [];
+    main.style.setProperty('--tint', p.tint || 'var(--ink)');
+
     main.innerHTML = `
       <section class="pdp wrap">
-        <div class="gallery">
-          <div class="thumbs" role="tablist" aria-label="Product images">
-            ${p.images.map((src, i) => `<button role="tab" data-img="${i}" aria-current="${i === 0}" aria-label="Image ${i + 1}"><img src="${src}" alt="" width="76" height="76"></button>`).join('')}
-          </div>
-          <div class="stage">
-            <i class="bar" style="background:${p.tint}"></i>
-            ${p.images.map((src, i) => `<img src="${src}" alt="${i === 0 ? esc(p.name + ' — ' + p.type) : ''}" class="${i === 0 ? 'on' : ''}"${i ? ' loading="lazy"' : ''} width="900" height="972">`).join('')}
-          </div>
+        <div class="pdp-gallery">
+          ${p.images.map((src, i) => `<figure><img src="${src}" alt="${i === 0 ? esc(p.name + ' — ' + p.type) : ''}"${i ? ' loading="lazy"' : ''} width="900" height="972"></figure>`).join('')}
         </div>
-        <div class="buy">
-          <nav class="crumbs" aria-label="Breadcrumb"><a href="shop.html">Shop</a><span>/</span><a href="shop.html?step=${p.step}">${esc(stepLabel(p))}</a></nav>
-          <div class="top">
+        <div class="pdp-buy">
+          <div class="pdp-head">
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="shop.html">Shop</a><span>/</span><a href="shop.html?step=${p.step}">${esc(stepLabel(p))}</a></nav>
+            <div class="pdp-arch">
+              <span>${esc(stepLabel(p))}</span>
+              <button class="fav" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save to favorites">${HEART}</button>
+            </div>
             <h1>${esc(p.name)}</h1>
-            <button class="fav" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save to favorites">${HEART}</button>
+            <div class="pdp-price"><span id="pdp-variant"></span><span id="pdp-price"></span></div>
           </div>
-          <p class="type">${esc(p.type)} · ${esc(p.size)}</p>
-          <div id="pdp-price"></div>
-          <p class="desc">${esc(p.description)}</p>
+          <p class="pdp-desc">${esc(p.description)}</p>
+          ${p.notes ? `<p class="pdp-notes"><span>Notes</span>${p.notes.map(esc).join(' · ')}</p>` : ''}
           ${
             p.variants.length > 1
-              ? `<p class="opt-label">${p.id === 'gift-card' ? 'Amount' : 'Size'}</p>
-                 <div class="opts-row" id="pdp-opts">${p.variants
-                   .map((o, i) => `<button class="opt" data-v="${i}" aria-pressed="${i === 0}">${esc(o.label)}${o.compareAt ? `<small>Save ${money(o.compareAt - o.price)}</small>` : ''}</button>`)
-                   .join('')}</div>`
+              ? `<div class="pdp-sizes" id="pdp-opts" role="group" aria-label="${p.id === 'gift-card' ? 'Amount' : 'Size'}">${p.variants
+                  .map((o, i) => `<button class="pdp-size" data-v="${i}" aria-pressed="${i === 0}">${esc(o.label)}</button>`)
+                  .join('')}</div>`
               : ''
           }
           ${
             isKit
-              ? `<p class="opt-label">What’s inside</p><div class="inside">${p.contains
+              ? `<div class="pdp-block"><p class="pdp-label">What’s inside</p><div class="inside">${p.contains
                   .map(product)
                   .map((c) => `<a href="${productUrl(c)}"><img src="${c.card}" alt="" width="54" height="54"><span>${esc(c.name)}<small>${esc(c.type)} · ${esc(c.size)}</small></span><span class="muted">${money(c.price)}</span></a>`)
-                  .join('')}</div>`
+                  .join('')}</div></div>`
               : ''
           }
-          <div class="buy-row">
+          <div class="pdp-cart">
             <div class="qty lg" role="group" aria-label="Quantity">
               <button data-step="-1" aria-label="Decrease quantity" disabled>−</button>
               <output id="pdp-qty">1</output>
@@ -347,48 +395,36 @@
             </div>
             <button class="btn btn-lg" id="pdp-add">Add to bag</button>
           </div>
-          <p class="ship">Free shipping over $100 · 30-day returns</p>
+          <ul class="pdp-perks">${PERKS.map(([t, d]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</li>`).join('')}</ul>
           <div class="accordion">${accordions.map(([t, b], i) => accHtml(t, b, i === 0)).join('')}</div>
         </div>
       </section>
 
       ${
         p.howTo
-          ? `<section class="use section">
-              <div class="media reveal"><img src="${p.useImage}" alt="" loading="lazy" width="720" height="760"></div>
-              <div class="text reveal">
-                <div><h3>How to wear</h3><p>${esc(p.howTo)}</p></div>
-                <div><h3>Character</h3><p>${esc(p.texture)}</p></div>
+          ? `<section class="pdp-wear">
+              <figure><img src="${p.useImage}" alt="" loading="lazy" width="720" height="760"></figure>
+              <div class="body">
+                <div><h2>How to wear</h2><p>${esc(p.howTo)}</p></div>
+                <div><h2>Character</h2><p>${esc(p.texture)}</p></div>
               </div>
             </section>`
           : ''
       }
 
-      <section class="wrap section-tight">
-        <ul class="perks reveal">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Inspired by archetypes</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 6h10v15H7zM10 11h4"/></svg>Eau de parfum</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Unisex</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14"/></svg>Gift-ready box</li>
-        </ul>
-      </section>
-
       ${
-        p.keyIngredients
-          ? `<section class="wrap section keys">
-              <div class="keys-list reveal">
-                <span class="eyebrow">The notes</span>
-                ${p.keyIngredients.map((k, i) => `<div class="key${i === 0 ? ' open' : ''}"><button aria-expanded="${i === 0}">${esc(k.name)}</button><div class="panel"><p>${esc(k.text)}</p></div></div>`).join('')}
-              </div>
-              <div class="media reveal"><img src="${p.ingredientImage}" alt="" loading="lazy" width="700" height="700"></div>
+        notes.length
+          ? `<section class="wrap pdp-notesec">
+              <h2>The notes</h2>
+              <ol>${notes.map((k) => `<li><strong>${esc(k.name)}</strong><p>${esc(k.text)}</p></li>`).join('')}</ol>
             </section>`
           : ''
       }
 
       ${
         p.specs
-          ? `<section class="wrap section-tight">
-              <ul class="spec reveal">${p.specs.map(([k, val, text]) => `<li><div><small>${esc(k)}_</small><strong>${esc(val)}</strong></div><p>${esc(text)}</p></li>`).join('')}</ul>
+          ? `<section class="wrap">
+              <dl class="pdp-specs">${p.specs.map(([k, val, text]) => `<div><dt>${esc(k)}</dt><dd><strong>${esc(val)}</strong>${esc(text)}</dd></div>`).join('')}</dl>
             </section>`
           : ''
       }
@@ -404,6 +440,7 @@
 
     const renderPrice = () => {
       $('#pdp-price').innerHTML = priceHtml(p, v).replace('From ', '');
+      $('#pdp-variant').textContent = `${p.type} · ${p.variants[v].label}`;
       $('#pdp-add').textContent = `Add to bag — ${money(p.variants[v].price * qty)}`;
       $('#pdp-qty').textContent = qty;
       $('[data-step="-1"]', main).disabled = qty <= 1;
@@ -411,17 +448,10 @@
     renderPrice();
 
     main.addEventListener('click', (e) => {
-      const thumb = e.target.closest('[data-img]');
-      if (thumb) {
-        const i = Number(thumb.dataset.img);
-        $$('.thumbs button', main).forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
-        $$('.stage img', main).forEach((im, n) => im.classList.toggle('on', n === i));
-        return;
-      }
       const opt = e.target.closest('[data-v]');
       if (opt && opt.closest('#pdp-opts')) {
         v = Number(opt.dataset.v);
-        $$('#pdp-opts .opt').forEach((b, n) => b.setAttribute('aria-pressed', String(n === v)));
+        $$('#pdp-opts .pdp-size').forEach((b, n) => b.setAttribute('aria-pressed', String(n === v)));
         return renderPrice();
       }
       const step = e.target.closest('[data-step]');
@@ -433,14 +463,6 @@
         addToCart(p.id, v, qty);
         qty = 1;
         return renderPrice();
-      }
-      const key = e.target.closest('.key > button');
-      if (key) {
-        $$('.key', main).forEach((k) => {
-          const on = k === key.parentElement;
-          k.classList.toggle('open', on);
-          k.firstElementChild.setAttribute('aria-expanded', String(on));
-        });
       }
     });
     bindAccordions(main);

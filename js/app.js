@@ -83,6 +83,7 @@
   const ICON_SEARCH = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>';
   const ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 6.2-8.5 11.1-8.5 11.1Z"/></svg>';
   const ICON_BAG = '<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M1 1.5h3l2 10h10.5l2-7H5"/><circle cx="7.5" cy="15.5" r="1.2"/><circle cx="15" cy="15.5" r="1.2"/></svg>';
+  const TRASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6.2 4.2V2.6h3.6v1.6M3.9 4.2l.7 9.2h6.8l.7-9.2M6.7 6.8v4.2M9.3 6.8v4.2"/></svg>';
   const CLOSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m1 1 12 12M13 1 1 13"/></svg>';
 
   function priceHtml(p, v = 0) {
@@ -291,6 +292,7 @@
       footer.className = 'footer wrap';
       footer.innerHTML = `
       <section class="newsletter">
+        <figure class="nl-stamp" aria-hidden="true"><img src="assets/img/friends-gift.webp" alt="" loading="lazy" width="815" height="660"></figure>
         <div class="newsletter-head">
           <span class="eyebrow muted">Newsletter</span>
           <h2 class="h-md">Stay in the loop</h2>
@@ -313,6 +315,10 @@
         <div class="footer-brand">
           <a class="logo" href="index.html" aria-label="Alter — home"></a>
           <p>Wear who you are. Or who you choose to become.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Alter on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.6"/></svg></a>
+            <a href="#" aria-label="Alter on TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3c.4 2.6 2.4 4.4 5 4.6"/></svg></a>
+          </div>
         </div>
         <div class="footer-cols">
           <div><h4>Shop</h4>
@@ -326,8 +332,7 @@
         </div>
       </div>
       <div class="footer-base">
-        <span>©${new Date().getFullYear()} Alter</span>
-        <span>Prototype storefront — no real orders are taken.</span>
+        <span>©${new Date().getFullYear()} Altér by PnP x SlabPixel</span>
       </div>
       <div class="footer-word" aria-hidden="true"></div>`;
     }
@@ -394,10 +399,19 @@
       <div class="track"><i style="width:${Math.max(4, Math.min(100, (total / FREE_SHIPPING) * 100))}%"></i></div>`;
 
     if (!count) {
+      // a fan of the five boxes as stamps, centre one on top
+      const fan = ['nomad', 'rebel', 'collector', 'creator', 'scholar']
+        .map((k, i) => `<span class="perf" style="--i:${i - 2}"><img src="assets/img/${k}-box.webp" alt="" loading="lazy"></span>`)
+        .join('');
       lines.innerHTML = `
-        <div class="empty">
-          <p>Your bag is empty. Start by finding your archetype.</p>
-          <a class="btn" href="shop.html">Shop all</a>
+        <div class="bag-empty">
+          <div class="bag-fan" aria-hidden="true">${fan}</div>
+          <h3>Your bag is empty</h3>
+          <p>Every Altér scent is a character. Find the one that sounds like you.</p>
+          <div class="bag-empty-actions">
+            <a class="btn" href="shop.html">Explore Product</a>
+            <a class="btn btn-ghost" href="${productUrl(product('discovery-set'))}">Try all five · ${money(product('discovery-set').price)}</a>
+          </div>
         </div>`;
       $('[data-foot]').hidden = true;
       return;
@@ -408,16 +422,19 @@
         const { p, v, total: t } = lineInfo(l);
         return `
         <div class="line">
-          <a class="thumb" href="${productUrl(p)}"><img src="${p.card}" alt="" width="92" height="92"></a>
+          <a class="thumb perf" href="${productUrl(p)}"><img src="${p.card}" alt="" width="92" height="92"></a>
           <div class="meta">
             <div><a href="${productUrl(p)}">${esc(p.name)}</a><small>${esc(p.type)} · ${esc(v.label)}</small></div>
-            <div class="qty" role="group" aria-label="Quantity for ${esc(p.name)}">
-              <button data-qty="${i}" data-d="-1" aria-label="Decrease quantity">−</button>
-              <output>${l.qty}</output>
-              <button data-qty="${i}" data-d="1" aria-label="Increase quantity">+</button>
+            <div class="ctrl">
+              <div class="qty" role="group" aria-label="Quantity for ${esc(p.name)}">
+                <button data-qty="${i}" data-d="-1" aria-label="Decrease quantity">−</button>
+                <output>${l.qty}</output>
+                <button data-qty="${i}" data-d="1" aria-label="Increase quantity">+</button>
+              </div>
+              <button class="remove" data-remove="${i}" aria-label="Remove ${esc(p.name)}">${TRASH}</button>
             </div>
           </div>
-          <div class="side"><span>${money(t)}</span><button class="remove" data-remove="${i}">Remove</button></div>
+          <div class="side"><span>${money(t)}</span></div>
         </div>`;
       })
       .join('');
@@ -689,6 +706,13 @@
   window.Shop = { $, $$, esc, money, product, productUrl, stepLabel, cardHtml, priceHtml, badgeHtml, addToCart, isFav, state, observe, toast, openPanel, closeAll, HEART };
 
   document.documentElement.classList.remove('no-js');
+  // overscroll colour (see styles.css): which edge of the page is nearer
+  const edge = () => {
+    const root = document.documentElement;
+    root.dataset.edge = scrollY + innerHeight / 2 > root.scrollHeight / 2 ? 'bottom' : 'top';
+  };
+  addEventListener('scroll', edge, { passive: true });
+  edge();
   buildChrome();
   bind();
   renderCart();

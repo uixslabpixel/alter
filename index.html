@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#fafafa">
   <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/hero/box-rebel.webp">
-  <link rel="stylesheet" href="css/styles.css?v=rh1">
+  <!-- hero entrance: keep the hero hidden until its layers load (pages.js starts it) -->
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('hero-intro');</script>
+  <link rel="stylesheet" href="css/styles.css?v=pd4">
 </head>
 <body data-page="home" data-header="overlay">
 
@@ -18,17 +20,17 @@
     <div class="hero-art" aria-hidden="true">
       <div class="hero-stage">
         <!-- Layers exported from Figma "01 · Hero-2x", back to front. data-depth drives the parallax. -->
-        <img class="hl hl-refl" src="assets/hero/refl-nomad.webp" data-col="nomad" alt="" data-depth="0.6" style="left:3.712%;top:65.203%;width:23.343%;aspect-ratio:337.3/533.7" loading="lazy">
-        <img class="hl hl-refl" src="assets/hero/refl-collector.webp" data-col="collector" alt="" data-depth="0.6" style="left:20.264%;top:65.000%;width:24.314%;aspect-ratio:351.3/549.7" loading="lazy">
-        <img class="hl hl-refl" src="assets/hero/refl-creator.webp" data-col="creator" alt="" data-depth="0.6" style="left:38.469%;top:65.539%;width:23.318%;aspect-ratio:336.9/537.2" loading="lazy">
-        <img class="hl hl-refl" src="assets/hero/refl-rebel.webp" data-col="rebel" alt="" data-depth="0.6" style="left:55.869%;top:65.760%;width:23.168%;aspect-ratio:334.8/527.2" loading="lazy">
-        <img class="hl hl-refl" src="assets/hero/refl-scholar.webp" data-col="scholar" alt="" data-depth="0.6" style="left:73.104%;top:65.460%;width:23.424%;aspect-ratio:338.5/545.5" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/reflection-nomad.webp" data-col="nomad" alt="" data-depth="0.6" style="left:3.712%;top:65.203%;width:23.343%;aspect-ratio:337.3/533.7" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/reflection-collector.webp" data-col="collector" alt="" data-depth="0.6" style="left:20.264%;top:65.000%;width:24.314%;aspect-ratio:351.3/549.7" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/reflection-creator.webp" data-col="creator" alt="" data-depth="0.6" style="left:38.469%;top:65.539%;width:23.318%;aspect-ratio:336.9/537.2" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/reflection-rebel.webp" data-col="rebel" alt="" data-depth="0.6" style="left:55.869%;top:65.760%;width:23.168%;aspect-ratio:334.8/527.2" loading="lazy">
+        <img class="hl hl-refl" src="assets/hero/reflection-scholar.webp" data-col="scholar" alt="" data-depth="0.6" style="left:73.104%;top:65.460%;width:23.424%;aspect-ratio:338.5/545.5" loading="lazy">
         <img class="hl hl-wordmark" src="assets/hero/wordmark.svg" alt="" data-depth="0.15" style="left:7.592%;top:11.216%;width:86.131%;aspect-ratio:1244.6/338.3">
-        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="nomad" alt="" data-depth="0.6" style="left:4.860%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
-        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="collector" alt="" data-depth="0.6" style="left:22.244%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
-        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="creator" alt="" data-depth="0.6" style="left:39.628%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
-        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="rebel" alt="" data-depth="0.6" style="left:57.011%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
-        <img class="hl hl-shadow" src="assets/hero/shadow.svg" data-col="scholar" alt="" data-depth="0.6" style="left:74.395%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.webp" data-col="nomad" alt="" data-depth="0.6" style="left:4.860%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.webp" data-col="collector" alt="" data-depth="0.6" style="left:22.244%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.webp" data-col="creator" alt="" data-depth="0.6" style="left:39.628%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.webp" data-col="rebel" alt="" data-depth="0.6" style="left:57.011%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
+        <img class="hl hl-shadow" src="assets/hero/shadow.webp" data-col="scholar" alt="" data-depth="0.6" style="left:74.395%;top:68.577%;width:24.803%;aspect-ratio:358.4/132.3">
         <img class="hl hl-box" src="assets/hero/box-collector.webp" data-col="collector" alt="" data-depth="0.6" style="left:21.060%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
         <img class="hl hl-box" src="assets/hero/box-creator.webp" data-col="creator" alt="" data-depth="0.6" style="left:38.408%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
         <img class="hl hl-box" src="assets/hero/box-scholar.webp" data-col="scholar" alt="" data-depth="0.6" style="left:73.104%;top:35.606%;width:23.253%;aspect-ratio:336.0/435.9">
@@ -236,7 +238,7 @@
 <footer id="site-footer"></footer>
 
 <script src="js/data.js?v=tm4"></script>
-<script src="js/app.js?v=nl2"></script>
-<script src="js/pages.js?v=nl1"></script>
+<script src="js/app.js?v=bg1"></script>
+<script src="js/pages.js?v=pd4"></script>
 </body>
 </html>

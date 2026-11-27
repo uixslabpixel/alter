@@ -1,18 +1,58 @@
 <svg width="359" height="133" viewBox="0 0 359 133" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="01 &#194;&#183; Hero-2x">
-<g id="Shadow - Box 01" filter="url(#filter0_f_13_2)" style="mix-blend-mode:multiply">
-<path d="M284.027 82.3266L50 62.7978L77.7211 50L308.395 65.315L284.027 82.3266Z" fill="url(#paint1_linear_13_2)"/>
-</g>
-</g>
-<defs>
-<filter id="filter0_f_13_2" x="0" y="0" width="358.395" height="132.326" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="25" result="effect1_foregroundBlur_13_2"/>
-</filter>
-<linearGradient id="paint1_linear_13_2" x1="239.429" y1="63.7173" x2="308.395" y2="63.7173" gradientUnits="userSpaceOnUse">
-<stop stop-color="#7A7777"/>
-<stop offset="1" stop-color="#E0DADA" stop-opacity="0"/>
-</linearGradient>
-</defs>
+  <!--
+    SOURCE ONLY: the page uses shadow.webp, this file rendered at 3x (1077 x 399)
+    with headless Chrome. Edit here, then re-bake.
+
+    Box shadow in layers, drawn under each box (multiplied onto the floor).
+    Coordinates match the box's footprint as placed in the hero stage:
+      front-left 51,62 · front-right (corner) 207,74.5 · back-right 246,66 · back-left 90,54
+    (measured from the five box images; they differ by 1–3 units)
+    Light comes from the front-left, so the soft shadow falls back and to the right.
+  -->
+  <defs>
+    <filter id="blur-contact" x="0" y="0" width="359" height="133" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="blur-near" x="0" y="0" width="359" height="133" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="blur-cast" x="0" y="0" width="359" height="133" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- the cast shadow is darkest at the box and thins out away from it -->
+    <linearGradient id="cast" x1="150" y1="66" x2="330" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5b5348" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#5b5348" stop-opacity="0"/>
+    </linearGradient>
+    <!-- the side shadow is darkest along the box's side edge and fades out to the right -->
+    <linearGradient id="side" x1="208" y1="72" x2="305" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3d3730" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#3d3730" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur-side" x="0" y="0" width="359" height="133" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="blur-edge" x="0" y="0" width="359" height="133" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+  </defs>
+
+  <!-- 3 · cast shadow: the footprint stretched back-right, very soft -->
+  <path d="M58 64 L216 76 L318 58 L150 40 Z" fill="url(#cast)" filter="url(#blur-cast)"/>
+
+  <!-- 2b · side shadow: falls on the floor to the right of the box's side face,
+       from the bottom corner outward -->
+  <path d="M206 75 L246 66 L306 71 L292 87 Z" fill="url(#side)" filter="url(#blur-side)"/>
+
+  <!-- 2 · near shadow: a little larger than the footprint, soft -->
+  <path d="M46 63 L208 77 L250 67 L88 52 Z" fill="#4a433a" fill-opacity="0.4" filter="url(#blur-near)"/>
+
+  <!-- 1b · side-edge occlusion: a dark band centred on the bottom edge of the side
+       face (its upper half hides behind the box), so the floor and reflection right
+       under that edge are darkest at the edge itself, with no light gap -->
+  <path d="M204 70.5 L246 61.5 L248 70 L207 79 Z" fill="#2f2a24" fill-opacity="0.5" filter="url(#blur-edge)"/>
+
+  <!-- 1 · contact shadow: the footprint itself, nearly sharp; only the sliver
+       below the front and side edges shows, which is what grounds the box -->
+  <path d="M51 62.3 L207 74.6 L246 66 L90 53.8 Z" fill="#2f2a24" fill-opacity="0.62" filter="url(#blur-contact)"/>
 </svg>
