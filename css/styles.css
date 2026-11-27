@@ -226,6 +226,29 @@ ol {
 .section-tight {
   padding-block: clamp(40px, 4.5vw, 64px);
 }
+/* one screen below the fixed navbar, for home sections that were almost that tall
+   anyway; content is centred vertically. min-height (not height) so nothing is
+   ever cut on short screens. */
+.screen {
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.inline-story.screen {
+  display: grid;
+  align-content: center;
+}
+/* the banner keeps its copy at the bottom of the photo */
+.banner.screen {
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+
 .section-head {
   display: flex;
   align-items: flex-end;
@@ -273,11 +296,13 @@ ol {
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s;
+  position: relative;
+  --hfill: var(--paper);
+  transition: color 0.4s var(--ease-expo), border-color 0.4s var(--ease-expo), transform 0.25s;
 }
 .btn:hover {
-  background: var(--ink-deep);
-  border-color: var(--ink-deep);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .btn:active {
   transform: scale(0.985);
@@ -287,8 +312,10 @@ ol {
   color: var(--ink);
   border-color: var(--line-strong);
 }
+.btn-ghost {
+  --hfill: var(--ink);
+}
 .btn-ghost:hover {
-  background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
@@ -298,7 +325,6 @@ ol {
   border-color: rgba(var(--paper-rgb), 0.6);
 }
 .btn-light:hover {
-  background: var(--paper);
   border-color: var(--paper);
   color: var(--ink);
 }
@@ -312,6 +338,69 @@ ol {
   opacity: 0.45;
   pointer-events: none;
 }
+/* ---------- button hover: "Drop × Wave" ----------
+   A fill pours down from the top (its curve hangs lowest in the middle) while
+   the label falls away letter by letter, centre letters first, and a fresh copy
+   drops in. app.js splits text labels into .roll > span > .ch (--w = distance
+   from the centre). Each control only sets --hfill and its hover colours. */
+.btn,
+.quick,
+.step-card .label,
+.fav {
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn::before,
+.quick::before,
+.step-card .label::before,
+.fav::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--hfill, var(--paper));
+  translate: 0 -101%;
+  border-radius: 0 0 50% 50% / 0 0 60% 60%;
+  transition: translate 0.55s var(--ease-expo), border-radius 0.55s var(--ease-expo);
+}
+.btn:hover::before,
+.quick:hover::before,
+.step-card:hover .label::before,
+.fav:hover::before {
+  translate: 0 0;
+  border-radius: 0;
+}
+.btn[disabled]::before {
+  display: none;
+}
+.roll {
+  display: grid;
+  overflow: hidden;
+}
+.roll > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  justify-content: center;
+}
+.roll .ch {
+  display: inline-block;
+  transition: translate 0.55s var(--ease-expo);
+  transition-delay: calc(var(--w) * 26ms);
+}
+.roll > span + span .ch {
+  translate: 0 -110%;
+}
+.btn:hover .roll > span:first-child .ch,
+.quick:hover .roll > span:first-child .ch,
+.step-card:hover .label .roll > span:first-child .ch {
+  translate: 0 110%;
+}
+.btn:hover .roll > span + span .ch,
+.quick:hover .roll > span + span .ch,
+.step-card:hover .label .roll > span + span .ch {
+  translate: 0 0;
+}
+
 
 /* ---------- reveal on scroll: switched off for now ----------
    .reveal is still in the markup but has no effect. To bring the "rise through
@@ -527,6 +616,8 @@ ol {
   text-align: center;
   gap: 0;
   padding-block: clamp(12px, 1.5vw, 20px) clamp(20px, 2.5vw, 36px);
+  /* lifted a little off the bottom edge; an offset (not padding) so the key visual keeps its size */
+  top: calc(-1 * clamp(20px, 2.5vw, 36px));
 }
 .hero-copy .eyebrow {
   display: inline-block;
@@ -597,6 +688,7 @@ ol {
   grid-column: 3 / span 2;
   padding-left: 16px;
   font-family: var(--serif);
+  font-weight: 400; /* same weight as the headings (body text is 500) */
   font-size: clamp(30px, 3.5vw, 50px);
   line-height: 1.06;
   letter-spacing: -0.03em;
@@ -732,8 +824,8 @@ ol {
   backdrop-filter: blur(6px);
   transition: transform 0.25s var(--ease), background 0.25s;
 }
-.fav:hover {
-  background: rgba(var(--ink-rgb), 0.32);
+.fav:hover svg {
+  stroke: var(--ink);
 }
 .fav svg {
   width: 18px;
@@ -743,7 +835,8 @@ ol {
   stroke-width: 1.4;
   transition: fill 0.2s;
 }
-.fav[aria-pressed='true'] svg {
+.fav[aria-pressed='true'] svg,
+.fav[aria-pressed='true']:hover svg {
   fill: var(--ember);
   stroke: var(--ember);
 }
@@ -768,18 +861,20 @@ ol {
   backdrop-filter: blur(10px);
   color: var(--paper);
   font-size: 13px;
-  clip-path: inset(100% 0 0 0 round 6px);
-  transform: translateY(12px);
-  transition: clip-path 0.5s var(--ease-expo), transform 0.5s var(--ease-expo), background 0.2s, color 0.2s;
+  /* slides up out of the photo's bottom edge. It sits 10px above that edge
+     (38px tall), so it starts 48px lower; the clip moves with it so nothing
+     shows below the photo. Same duration and easing keep the two in step. */
+  translate: 0 48px;
+  clip-path: inset(0 0 38px 0);
+  transition: translate 0.45s var(--ease-expo), clip-path 0.45s var(--ease-expo), color 0.4s var(--ease-expo);
 }
 .card:hover .quick,
 .quick:focus-visible {
-  clip-path: inset(0 round 6px);
-  transform: none;
+  translate: 0 0;
+  clip-path: inset(0 0 -10px 0);
 }
 .quick:hover {
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
 }
 .card-info {
   display: flex;
@@ -824,14 +919,16 @@ ol {
   color: var(--paper);
   background: var(--sand);
 }
+/* hover zooms OUT: the photo rests slightly enlarged and settles back to 1 */
 .step-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.08);
   transition: transform 1.4s var(--ease);
 }
 .step-card:hover img {
-  transform: scale(1.045);
+  transform: scale(1);
 }
 .step-card::after {
   content: '';
@@ -860,10 +957,9 @@ ol {
   background: rgba(var(--ink-rgb), 0.45);
   font-size: 13px;
   backdrop-filter: blur(10px);
-  transition: background 0.3s, color 0.3s;
+  transition: color 0.4s var(--ease-expo);
 }
 .step-card:hover .label {
-  background: var(--paper);
   color: var(--ink);
 }
 .step-card h3 {
@@ -936,6 +1032,143 @@ ol {
 .steps.cols-5 .step-card h3 {
   font-size: clamp(22px, 2.2vw, 34px);
   left: 14px;
+}
+
+/* ==========================================================================
+   The collection: five bottles on a light panel (home)
+   ========================================================================== */
+.collection {
+  /* one screen tall; --p (0 → 1, set by pages.js) runs from the section
+     entering the viewport until its middle meets the viewport middle */
+  --p: 0;
+  --q: calc(1 - var(--p));
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+}
+.collection-panel {
+  position: relative;
+  height: 100%;
+  overflow: hidden; /* clips the bottles' reflections */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* eyebrow sits 48px below the fixed navbar once the panel fills the screen */
+  padding-top: calc(var(--header-h) + 48px);
+  background: linear-gradient(180deg, #f0efdf 0%, #fbfbf6 100%);
+  text-align: center;
+  /* the panel is always full-bleed; the clip starts as an inset card and opens to the edges */
+  clip-path: inset(
+    calc(var(--q) * clamp(40px, 4vw, 64px)) calc(var(--q) * var(--gutter))
+      round calc(var(--q) * var(--radius))
+  );
+}
+/* 80px fade into the page colour, so the panel melts into the next section */
+.collection-panel::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 80px;
+  background: linear-gradient(180deg, rgba(250, 250, 250, 0), var(--cream));
+  pointer-events: none;
+}
+.collection-head .eyebrow {
+  display: block;
+  line-height: 1; /* no half-leading, so the 48px gap measures to the cap height */
+}
+.collection-head h2 {
+  margin-top: 12px;
+}
+.bottles {
+  display: flex;
+  justify-content: center;
+  gap: 4.75%;
+  margin-top: clamp(32px, 4vw, 64px);
+}
+.bottle {
+  width: min(9.8%, 19vh); /* stays inside one screen on short viewports */
+  min-width: 56px;
+  transition: translate 0.6s var(--spring);
+}
+.bottle img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* the exports carry the panel colour; darken melts it into the gradient */
+  mix-blend-mode: darken;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(0, 0, 0, 0.22));
+}
+.bottle:hover {
+  translate: 0 -8px;
+}
+
+/* ==========================================================================
+   Featured archetypes: still life + product card, alternating sides (home)
+   ========================================================================== */
+.features {
+  display: grid;
+  gap: var(--gutter);
+  padding: 0 var(--gutter);
+}
+.feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* each row fills the screen below the fixed navbar */
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  min-height: 520px;
+}
+.feature-media {
+  height: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--shell);
+}
+.feature-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* parallax: oversized so the shift never shows an edge; --y set by pages.js */
+  scale: 1.16;
+  translate: 0 var(--y, 0%);
+  will-change: translate;
+}
+.feature-card {
+  display: grid;
+  place-items: center;
+}
+.feature-card .card {
+  width: min(402px, 49%);
+}
+/* zig-zag: every second row puts the photo on the right */
+.feature:nth-child(even) .feature-media {
+  order: 2;
+}
+@media (max-width: 760px) {
+  .bottles {
+    gap: 3%;
+    padding-inline: 12px;
+  }
+  .bottle {
+    width: min(17%, 19vh);
+    min-width: 0;
+  }
+  .feature {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    height: auto; /* stacked photo + card don't fit one screen; photo keeps its shape instead */
+    min-height: 0;
+  }
+  .feature-media {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .feature:nth-child(even) .feature-media {
+    order: 0;
+  }
+  .feature-card .card {
+    width: 100%;
+  }
 }
 
 /* ==========================================================================
@@ -1017,11 +1250,6 @@ ol {
   line-height: 1;
   letter-spacing: -0.04em;
 }
-.footnote {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 10px;
-}
 
 /* ==========================================================================
    Story (text + image)
@@ -1050,6 +1278,208 @@ ol {
 }
 .story.flip .text {
   order: 2;
+}
+
+/* ==========================================================================
+   Inline story (home): one big sentence with the five characters set into it
+   ========================================================================== */
+.inline-story {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  text-align: center;
+}
+.inline-story-text {
+  max-width: 21em;
+  font-family: var(--serif);
+  font-weight: 400;
+  /* same size, leading and tracking as the intro statement (.statement p.big) */
+  font-size: clamp(30px, 3.5vw, 50px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.inline-story-pill {
+  display: inline-block;
+  width: 1.7em;
+  height: 0.84em;
+  margin: 0 0.06em;
+  vertical-align: -0.08em;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.inline-story-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: scale 0.6s var(--ease-expo);
+}
+/* hover zooms the face inside the pill; the pill itself keeps its size so the line never reflows */
+.inline-story-pill:hover img {
+  scale: 1.25;
+}
+
+/* shared parallax for photos: oversized, drift set by pages.js (--y), pace by --k */
+[data-parallax] {
+  scale: 1.16;
+  translate: 0 calc(var(--y, 0%) * var(--k, 1));
+  will-change: translate;
+}
+
+/* ==========================================================================
+   Type reel (about heading): image-in-type that runs as a marquee.
+   The reel holds the photo, still; above it a page-coloured layer with black
+   words is lighten-blended, so the page colour stays and the black letters turn
+   into windows onto the photo. Only the words move.
+   ========================================================================== */
+.type-reel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 18px calc(-1 * var(--gutter)) 0;
+  /* trims the outer pixel rows, where the compositor anti-aliases the photo into a hairline */
+  clip-path: inset(2px 0);
+  /* studio white multiplied over the brand colours, so the letters never read as blank */
+  background:
+    url('../assets/img/campaign.webp') center 32% / cover,
+    linear-gradient(90deg, var(--brand-gold), var(--brand-navy), var(--brand-green), var(--brand-purple), var(--brand-red));
+  background-blend-mode: multiply;
+}
+.type-reel-mask {
+  /* overhangs the reel by 2px so no sub-pixel sliver of the photo shows at the edges */
+  margin-block: -2px;
+  padding-block: 2px;
+  background: var(--cream);
+  color: #000;
+  /* lighten = max(): the page colour wins wherever the (darkened) photo is darker,
+     which is everywhere, so the band is invisible; black letters show the photo */
+  mix-blend-mode: lighten;
+}
+.type-reel-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 0.3em;
+  padding-right: 0.3em;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(64px, 13vw, 220px);
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: type-reel 48s linear infinite;
+}
+.type-reel-track b {
+  font-size: 0.4em;
+}
+.type-reel-track.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+@keyframes type-reel {
+  to {
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-reel-track {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Journal rail (home): the section is one screen tall below the navbar;
+   the heading sits on top and the rail of cards takes the rest
+   ========================================================================== */
+.journal-section {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  min-height: 600px;
+  padding-block: 20px;
+}
+.journal-section .section-head {
+  flex: none;
+}
+.journal-rail {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * 10px) / 2.6);
+  gap: 10px;
+  overflow-x: auto;
+  /* overflow-x: auto silently turns overflow-y to auto too; with a sub-pixel of
+     vertical overflow the rail then caught the mouse wheel and the page "stuck" */
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-right: calc(-1 * var(--gutter));
+  padding-right: var(--gutter);
+}
+.journal-rail::-webkit-scrollbar {
+  display: none;
+}
+.journal-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  min-height: 0;
+  scroll-snap-align: start;
+}
+/* the picture takes whatever height is left after the text */
+.journal-media {
+  position: relative;
+  min-height: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 6px;
+  background: var(--shell);
+}
+.journal-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.06;
+  transition: scale 1.2s var(--ease-expo);
+}
+.journal-card:hover .journal-media img {
+  scale: 1;
+}
+.journal-n {
+  position: absolute;
+  left: 18px;
+  bottom: 10px;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(56px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25);
+}
+.journal-meta {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.journal-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 760px) {
+  .journal-rail {
+    grid-auto-columns: 78%;
+  }
 }
 
 /* ==========================================================================
@@ -1103,6 +1533,9 @@ ol {
 /* ==========================================================================
    Two-up promos
    ========================================================================== */
+.promos-section {
+  padding-block: 20px;
+}
 .promos {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1113,8 +1546,13 @@ ol {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: clamp(420px, 46vw, 660px);
-  padding: 24px;
+  align-items: center;
+  text-align: center;
+  /* one screen below the navbar, less the section's 20px top and bottom */
+  height: calc(100vh - var(--header-h) - 40px);
+  height: calc(100svh - var(--header-h) - 40px);
+  min-height: 420px;
+  padding: 24px 24px clamp(28px, 3.2vw, 48px);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--shell);
@@ -1125,16 +1563,18 @@ ol {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.4s var(--ease);
+  /* starts slightly in, eases back out to the full frame on hover */
+  scale: 1.06;
+  transition: scale 1.4s var(--ease-expo);
 }
 .promo:hover > img {
-  transform: scale(1.03);
+  scale: 1;
 }
 .promo .body {
   position: relative;
   display: grid;
-  gap: 14px;
-  justify-items: start;
+  gap: 18px;
+  justify-items: center;
 }
 .promo:not(.dark)::after {
   content: '';
@@ -1151,8 +1591,9 @@ ol {
 .promo.dark::after {
   content: '';
   position: absolute;
-  inset: 50% 0 0;
-  background: linear-gradient(transparent, rgba(var(--ink-deep-rgb), 0.5));
+  inset: 45% 0 0;
+  /* shade rising from the bottom edge, behind the copy */
+  background: linear-gradient(transparent, rgba(var(--ink-deep-rgb), 0.55));
 }
 .promo.dark .body {
   z-index: 1;
@@ -1163,25 +1604,79 @@ ol {
    ========================================================================== */
 .perks {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: center;
-  gap: 20px clamp(32px, 7vw, 110px);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
 }
-.perks li {
+/* each perk is a small postage stamp: perforated edge (same mask as the welcome
+   stamp) on natural paper, a printed frame line inside, its icon in the brand
+   colour as the picture and the perk as the caption */
+.perk {
+  --r: 5px;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) calc(1.5 * var(--r)) / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)) no-repeat;
+  mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) calc(1.5 * var(--r)) / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)) no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(var(--ink-deep-rgb), 0.08));
+  transition: translate 0.6s var(--spring), rotate 0.6s var(--spring);
+}
+.perk:nth-child(1) { --c: var(--brand-red); }
+.perk:nth-child(2) { --c: var(--brand-green); }
+.perk:nth-child(3) { --c: var(--brand-gold); }
+.perk:nth-child(4) { --c: var(--brand-navy); }
+.perk > a,
+.perk > div {
   display: grid;
-  justify-items: center;
-  gap: 12px;
-  text-align: center;
-  font-size: 13px;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  aspect-ratio: 5 / 4;
+  padding: clamp(20px, 2vw, 28px);
+  /* natural paper (same tone as the collection panel); only the icon carries colour */
+  background: linear-gradient(180deg, #f0efdf 0%, #f7f6ec 100%);
+  color: var(--ink);
+  /* the printed frame line inside the perforations */
+  outline: 1px solid rgba(var(--ink-rgb), 0.12);
+  outline-offset: -12px;
 }
-.perks svg {
-  width: 24px;
-  height: 24px;
+.perk-mark {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.perk svg {
+  align-self: center;
+  justify-self: center;
+  width: clamp(40px, 4.4vw, 64px);
+  height: auto;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
+  stroke: var(--c);
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: scale 0.6s var(--spring);
+}
+.perk-label {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+/* hover: the stamp lifts and tips, like it's being picked off the sheet */
+.perk:hover {
+  translate: 0 -6px;
+  rotate: -2deg;
+}
+.perk:nth-child(even):hover {
+  rotate: 2deg;
+}
+.perk:hover svg {
+  scale: 1.08;
 }
 
 /* ==========================================================================
@@ -1222,6 +1717,45 @@ ol {
   color: rgba(var(--paper-rgb), 0.85);
   font-size: 16px;
 }
+/* home banner: heading bottom-left, copy + button bottom-right, shade from below */
+.banner:has(.banner-split)::after {
+  background: linear-gradient(180deg, transparent 40%, rgba(var(--ink-deep-rgb), 0.55));
+}
+.banner .banner-split {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px 48px;
+  padding: clamp(36px, 5vw, 72px) clamp(28px, 4vw, 64px);
+}
+.banner-head {
+  display: grid;
+  gap: 14px;
+}
+.banner-side {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  max-width: 300px;
+}
+/* growing: an inset rounded card that opens to the edges; the photo eases in from 108% */
+.banner[data-grow] {
+  --p: 0;
+  --q: calc(1 - var(--p));
+  clip-path: inset(
+    calc(var(--q) * clamp(40px, 4vw, 64px)) calc(var(--q) * var(--gutter))
+      round calc(var(--q) * var(--radius))
+  );
+}
+.banner[data-grow] > img {
+  scale: calc(1.08 - 0.08 * var(--p));
+}
+@media (max-width: 760px) {
+  .banner .banner-split {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* ==========================================================================
    Testimonials
@@ -1230,57 +1764,75 @@ ol {
   position: relative;
   overflow: hidden;
   text-align: center;
+  /* Figma: 72px top/bottom at 1680 */
+  padding-block: clamp(48px, 4.3vw, 72px);
 }
 .quotes h2 {
   margin-bottom: clamp(28px, 4vw, 48px);
 }
-.quote-track {
+/* two rows of big quotes, drifting in opposite directions; hover pauses a row */
+.quote-reel {
+  display: grid;
+  gap: clamp(20px, 1.9vw, 32px);
+  text-align: left;
+}
+.reel-row {
+  overflow: hidden;
+}
+.reel-track {
   display: flex;
-  transition: transform 0.8s var(--ease);
+  width: max-content;
+  animation: reel-run 90s linear infinite;
 }
-.quote {
-  flex: 0 0 min(560px, 78vw);
-  padding-inline: clamp(16px, 4vw, 60px);
-  opacity: 0.32;
-  transition: opacity 0.6s;
-  cursor: pointer;
+.reel-track.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 80s;
 }
-.quote.active {
-  opacity: 1;
-  cursor: default;
+.reel-row:hover .reel-track {
+  animation-play-state: paused;
 }
-.quote blockquote {
-  margin: 0 0 20px;
+.reel-dup {
+  display: contents;
+}
+@keyframes reel-run {
+  to {
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-track {
+    animation: none;
+  }
+}
+.reel-quote {
+  flex: none;
+  width: clamp(280px, 30vw, 420px);
+  margin: 0;
+  padding: 24px clamp(18px, 2vw, 28px);
+  border-left: 1px solid var(--line);
+  /* fixed-height card: quote at the top, caption pinned to the bottom */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: clamp(200px, 15.6vw, 262px);
+}
+.reel-quote blockquote {
+  margin: 0;
   font-family: var(--serif);
-  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 400;
+  font-size: clamp(20px, 1.8vw, 26px);
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
-.quote .who {
+.reel-quote figcaption {
   font-size: 13px;
-}
-.quote .who a {
-  display: block;
-  margin-top: 2px;
   color: var(--muted);
-  font-size: 12px;
 }
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 28px;
-}
-.dots button {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-strong);
-  transition: background 0.3s, transform 0.3s;
-}
-.dots button[aria-current='true'] {
-  background: var(--ink);
-  transform: scale(1.3);
+.reel-quote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(var(--ink-rgb), 0.3);
 }
 
 /* ==========================================================================
@@ -1294,7 +1846,27 @@ ol {
   font-family: var(--serif);
   font-size: clamp(30px, 2.9vw, 40px);
   letter-spacing: -0.03em;
-  margin: 8px 0 clamp(28px, 4vw, 48px);
+  margin: 8px 0 18px;
+}
+.social-follow {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+.social-follow .btn {
+  gap: 8px;
+  /* optical centering: a leading icon reads lighter than text, so trim the icon side */
+  padding-inline: 21px 27px;
+}
+.social-follow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .tiles {
   display: flex;
@@ -1305,11 +1877,95 @@ ol {
 .tiles:hover {
   animation-play-state: paused;
 }
-.tiles img {
-  width: clamp(200px, 21vw, 300px);
-  aspect-ratio: 1;
+/* a story card: 9:16, with the story UI laid over the photo */
+.ig-story {
+  position: relative;
+  flex: none;
+  width: clamp(170px, 15vw, 220px);
+  aspect-ratio: 9 / 16;
+  margin: 0;
   border-radius: var(--radius);
+  overflow: hidden;
+  color: #fff;
+  text-align: left;
+  background: var(--shell);
+}
+.ig-story > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+/* shade top and bottom so the overlay reads on any photo */
+.ig-story::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.45));
+}
+.ig-story > span {
+  position: absolute;
+  z-index: 1;
+}
+.story-bars {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  gap: 3px;
+}
+.story-bars i {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.story-bars i:first-child {
+  background: #fff;
+}
+.story-user {
+  top: 18px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.story-avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.story-user strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-time {
+  opacity: 0.75;
+}
+.story-app {
+  margin-left: auto;
+  display: grid;
+}
+.story-app svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 @keyframes slide {
   to {
@@ -1323,23 +1979,75 @@ ol {
 .newsletter {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  align-items: end;
+  gap: 32px clamp(32px, 6vw, 96px);
+  align-items: center;
   padding-block: clamp(48px, 6vw, 88px);
   border-top: 1px solid var(--line);
 }
-.newsletter p {
+.newsletter-head {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.newsletter-head p {
+  max-width: 380px;
   color: var(--muted);
-  margin-top: 8px;
+}
+.newsletter-form {
+  width: 100%;
+  max-width: 480px;
+  margin-left: auto;
+}
+/* one combined field: the input and button sit inside a single outlined box */
+.newsletter-field {
+  max-width: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--paper);
+  transition: border-color 0.2s;
+}
+.newsletter-field:focus-within {
+  border-color: var(--ink);
+}
+.newsletter-field .input,
+.newsletter-field .input:focus {
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+.newsletter .form-note:empty {
+  display: none;
+}
+.newsletter-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.newsletter-perks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.newsletter-perks svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .field-row {
   display: flex;
   gap: 8px;
   max-width: 460px;
-}
-.newsletter .field-row {
-  margin-left: auto;
-  width: 100%;
 }
 .input {
   flex: 1;
@@ -1747,43 +2455,212 @@ textarea.input {
   visibility: visible;
   transition: visibility 0s;
 }
-.modal-card {
+/* ---- the card: a postage stamp ----
+   Perforations: a grid of holes masked over everything, with a solid rectangle
+   on top covering all but the outer band, so the holes only bite the edges. */
+.stamp {
+  --r: 7px; /* hole radius */
+  position: relative;
+  width: min(820px, 100%);
+  padding: calc(2 * var(--r));
+  background: var(--paper);
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) calc(1.5 * var(--r)) / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)) no-repeat;
+  mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) calc(1.5 * var(--r)) / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)) no-repeat;
+  filter: drop-shadow(0 30px 60px rgba(var(--ink-deep-rgb), 0.28));
+  /* enter: opens from the middle like a shutter while settling from 104% (pressed on).
+     exit: quicker and accelerating away. The clip runs 80px past the edges when
+     open so the drop-shadow isn't cut. */
+  scale: 1.04;
+  clip-path: inset(50% -80px);
+  transition: scale 0.35s var(--pop-out), clip-path 0.35s var(--pop-out);
+}
+:root {
+  --pop-out: cubic-bezier(0.7, 0, 0.84, 0); /* ease-in expo, for exits */
+}
+.modal.open .stamp {
+  scale: 1;
+  clip-path: inset(-80px);
+  transition-duration: 0.7s;
+  transition-timing-function: var(--ease-expo);
+}
+.stamp-inner {
   position: relative;
   display: grid;
-  grid-template-columns: 300px 1fr;
-  width: min(800px, 100%);
-  min-height: 360px;
-  border-radius: var(--radius);
+  grid-template-columns: 0.9fr 1.1fr;
+  min-height: 420px;
+  background: linear-gradient(180deg, #f0efdf 0%, #fbfbf6 100%);
+}
+/* the perforation between photo and offer */
+.stamp-inner::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 45%;
+  border-left: 2px dashed rgba(var(--ink-rgb), 0.18);
+}
+.stamp-photo {
+  position: relative;
+  margin: 18px 18px 18px 18px; /* the right margin leaves room for the perforation */
   overflow: hidden;
-  background: var(--cream);
-  /* opens like a shutter from its middle */
-  clip-path: inset(50% 0 50% 0 round var(--radius));
-  transition: clip-path 0.6s var(--ease-expo);
+  background: var(--shell);
 }
-.modal.open .modal-card {
-  clip-path: inset(0 round var(--radius));
-}
-.modal-card > img {
+.stamp-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 25%;
+  scale: 1.06;
+  transition: scale 1.2s var(--ease-expo);
 }
-.modal-card .body {
+.modal.open .stamp-photo img {
+  scale: 1;
+}
+/* the stamp's face value */
+.stamp-value {
+  position: absolute;
+  left: 14px;
+  bottom: 6px;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(64px, 9vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+}
+.stamp-value small {
+  font-size: 0.45em;
+  letter-spacing: 0;
+  vertical-align: 0.95em;
+  margin-left: 2px;
+}
+/* round postmark over the seam, inked on as the stamp lands */
+.postmark {
+  position: absolute;
+  top: 26px;
+  left: calc(45% - 52px);
+  width: 104px;
+  fill: none;
+  stroke: var(--brand-purple);
+  stroke-width: 1.6;
+  opacity: 0.85;
+  rotate: 2deg;
+  scale: 1.15;
+  transition: scale 0.25s var(--pop-out), rotate 0.25s var(--pop-out);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.modal.open .postmark {
+  scale: 1;
+  rotate: 8deg;
+  transition: scale 0.45s var(--ease-expo) 0.35s, rotate 0.45s var(--ease-expo) 0.35s;
+}
+.postmark text {
+  fill: var(--brand-purple);
+  stroke: none;
+  font: 600 9.4px/1 var(--sans);
+  letter-spacing: 0.14em;
+}
+.stamp-body {
   display: grid;
   align-content: center;
-  justify-items: center;
-  gap: 14px;
-  padding: 40px 32px;
-  text-align: center;
+  gap: 16px;
+  padding: 56px clamp(24px, 4vw, 48px) 40px clamp(32px, 4.5vw, 56px);
 }
-.modal-card .x {
+.stamp-body h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.stamp-lede {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 34ch;
+}
+.stamp-body form {
+  margin-top: 8px;
+}
+.stamp-body .field-row {
+  max-width: none;
+}
+.stamp-body .input {
+  flex: 1;
+  min-width: 0;
+}
+.stamp .x {
   position: absolute;
   top: 12px;
   right: 12px;
 }
-.modal-card .field-row {
-  width: 100%;
-  max-width: 320px;
+.stamp-done {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.stamp-done p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.stamp-done .code {
+  position: relative;
+  cursor: copy;
+  font: 500 18px/1 var(--sans);
+  padding: 12px 18px;
+  background: var(--paper);
+}
+.stamp-done .code::after {
+  content: 'Copy';
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stamp-done .code[data-copied]::after {
+  content: 'Copied';
+  color: var(--brand-green);
+}
+@media (max-width: 640px) {
+  .stamp {
+    --r: 5px;
+  }
+  .stamp-inner {
+    grid-template-columns: 1fr;
+  }
+  .stamp-inner::before {
+    display: none;
+  }
+  .stamp-photo {
+    height: 180px;
+    margin: 12px 12px 0;
+  }
+  .postmark {
+    top: 120px;
+    left: auto;
+    right: 18px;
+    width: 84px;
+  }
+  .stamp-body {
+    padding: 22px 20px 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .postmark,
+  .stamp-photo img {
+    transition: none;
+  }
 }
 .code {
   display: inline-block;
@@ -2065,8 +2942,11 @@ textarea.input {
   /* same disc, darker: here it sits on the light page, not on a photo */
   background: rgba(var(--ink-rgb), 0.78);
 }
-.buy .fav:hover {
-  background: var(--ink);
+.buy .fav {
+  --hfill: var(--ink);
+}
+.buy .fav:hover svg {
+  stroke: var(--paper);
 }
 .buy h1 {
   font-family: var(--serif);
@@ -2646,18 +3526,15 @@ textarea.input {
   .perks {
     grid-template-columns: 1fr 1fr;
   }
-  .newsletter .field-row {
+  .perk-label {
+    font-size: 17px;
+  }
+  .newsletter-form {
     margin-left: 0;
   }
   .footer-cols {
     grid-template-columns: 1fr 1fr;
     gap: 28px 20px;
-  }
-  .modal-card {
-    grid-template-columns: 1fr;
-  }
-  .modal-card > img {
-    display: none;
   }
   .shop-hero {
     padding-right: var(--gutter);
@@ -2702,6 +3579,7 @@ textarea.input {
     grid-auto-flow: column;
     grid-auto-columns: 62px;
     overflow-x: auto;
+    overflow-y: hidden; /* don't let the strip catch vertical wheel scrolling */
   }
   .buy {
     max-width: none;
@@ -2767,4 +3645,42 @@ textarea.input {
     clip-path: none;
     transform: none;
   }
+}
+
+/* ==========================================================================
+   Section rhythm (home): one visual gap between every pair of sections.
+   Text-led sections carry half the gap as padding on each side; boxed sections
+   (photo / colour panels) carry it as margin, so text→text, text→box and
+   box→box all add up to the same --section-gap.
+   ========================================================================== */
+:root {
+  --section-gap: clamp(64px, 8.75vw, 128px);
+}
+#intro,
+.tabs-section,
+#archetypes,
+.inline-story,
+.journal-section,
+.promos-section,
+.perks-section,
+.quotes,
+.social {
+  padding-block: calc(var(--section-gap) / 2);
+}
+.hero {
+  margin-bottom: calc(var(--section-gap) / 2);
+}
+.collection {
+  margin-top: calc(var(--section-gap) / 2);
+}
+/* collection → features stays flush (the panel fades into the first row) */
+.features {
+  margin-bottom: calc(var(--section-gap) / 2);
+}
+.banner {
+  margin-block: calc(var(--section-gap) / 2);
+}
+/* the footer starts with a hairline: same half gap on both sides of it */
+.newsletter {
+  padding-top: calc(var(--section-gap) / 2);
 }

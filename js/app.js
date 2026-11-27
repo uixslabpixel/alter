@@ -204,6 +204,49 @@
     });
   }
 
+  /* ---------- button hover: "Drop × Wave" ----------
+     Text-only buttons get two stacked copies of their label, split into
+     letters, for the hover in css/styles.css. Buttons with icons or other
+     markup keep their content and only get the pouring fill. A
+     MutationObserver re-splits labels that are rendered or rewritten later
+     (product cards, "Add to bag — $78"). */
+  const ROLL = '.btn, .quick, .step-card .label';
+  function letters(text) {
+    const a = [...text];
+    const mid = (a.length - 1) / 2;
+    return a
+      .map((c, i) => `<span class="ch" style="--w:${Math.round(Math.abs(i - mid))}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`)
+      .join('');
+  }
+  function rollLabel(el) {
+    if (el.children.length) return; // already split, or has icons/markup
+    const text = el.textContent.trim();
+    if (!text) return;
+    // Screen readers: links/buttons are named by aria-label (kept in sync when the
+    // text changes, unless the page set its own); other elements keep the first copy.
+    const control = el.matches('a, button');
+    if (control && (!el.hasAttribute('aria-label') || 'rollLabel' in el.dataset)) {
+      el.setAttribute('aria-label', text);
+      el.dataset.rollLabel = '';
+    }
+    el.innerHTML =
+      `<span class="roll"${control ? ' aria-hidden="true"' : ''}>` +
+      `<span>${letters(text)}</span><span aria-hidden="true">${letters(text)}</span></span>`;
+  }
+  function rollAll(root = document) {
+    if (root.matches && root.matches(ROLL)) rollLabel(root);
+    if (root.querySelectorAll) root.querySelectorAll(ROLL).forEach(rollLabel);
+  }
+  new MutationObserver((list) => {
+    for (const m of list) {
+      const owner = m.target.closest && m.target.closest(ROLL);
+      if (owner) rollLabel(owner);
+      m.addedNodes.forEach((n) => n.nodeType === 1 && rollAll(n));
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => rollAll());
+  rollAll();
+
   /* ---------- chrome ---------- */
   const page = document.body.dataset.page || '';
   const NAV = [
@@ -248,16 +291,22 @@
       footer.className = 'footer wrap';
       footer.innerHTML = `
       <section class="newsletter">
-        <div>
+        <div class="newsletter-head">
+          <span class="eyebrow muted">Newsletter</span>
           <h2 class="h-md">Stay in the loop</h2>
-          <p>Be the first to know about new drops and exclusive offers.</p>
+          <p>New drops, restocks and members-only offers. One email a month, never more.</p>
         </div>
-        <form data-form="newsletter" novalidate>
-          <div class="field-row">
-            <input class="input" type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required>
+        <form class="newsletter-form" data-form="newsletter" novalidate>
+          <div class="field-row newsletter-field">
+            <input class="input" type="email" name="email" placeholder="Your email address" aria-label="Email address" autocomplete="email" required>
             <button class="btn">Subscribe</button>
           </div>
           <p class="form-note" role="status"></p>
+          <ul class="newsletter-perks">
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Early access to drops</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Members-only offers</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Unsubscribe anytime</li>
+          </ul>
         </form>
       </section>
       <div class="footer-main">
@@ -456,27 +505,42 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  /* ---------- welcome offer (home only, once) ---------- */
+  /* ---------- welcome offer (home only, once) ----------
+     The card is a postage stamp, like the perforated label on every bottle:
+     a photo on the left, a dashed perforation, the offer on the right, and a
+     round postmark over the seam. Shown on home 2s after every load. */
   function welcomeOffer() {
-    if (page !== 'home' || read('alter.welcome', false)) return;
+    if (page !== 'home') return;
     document.body.insertAdjacentHTML(
       'beforeend',
       `
       <div class="modal" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-        <div class="modal-card">
-          <img src="assets/img/creator-still.webp" alt="" width="300" height="360">
-          <div class="body">
-            <span class="eyebrow muted">Welcome offer</span>
-            <h2 class="h-md" id="welcome-title">Enjoy 10% off your first order</h2>
-            <form data-form="welcome" novalidate style="width:100%;display:grid;justify-items:center">
-              <div class="field-row">
-                <input class="input" type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required>
-                <button class="btn">Sign up</button>
-              </div>
-              <p class="form-note" role="status"></p>
-            </form>
+        <div class="stamp">
+          <div class="stamp-inner">
+            <figure class="stamp-photo">
+              <img src="assets/img/creator-model.webp" alt="" width="700" height="770">
+              <span class="stamp-value" aria-hidden="true">10<small>%</small></span>
+            </figure>
+            <svg class="postmark" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><path id="pm-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0"/></defs>
+              <circle cx="60" cy="60" r="57"/><circle cx="60" cy="60" r="35"/>
+              <text><textPath href="#pm-ring">ALTÉR · WELCOME · FIRST ORDER · ALTÉR · WELCOME ·</textPath></text>
+              <path class="pm-wave" d="M30 54q7.5-6 15 0t15 0t15 0t15 0M30 66q7.5-6 15 0t15 0t15 0t15 0"/>
+            </svg>
+            <div class="stamp-body">
+              <span class="eyebrow">Welcome offer</span>
+              <h2 id="welcome-title">10% off your<br>first character.</h2>
+              <p class="stamp-lede">Join the list for new archetypes and stories, and get a code for 10% off your first order.</p>
+              <form data-form="welcome" novalidate>
+                <div class="field-row">
+                  <input class="input" type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required>
+                  <button class="btn">Sign up</button>
+                </div>
+                <p class="form-note" role="status"></p>
+              </form>
+            </div>
+            <button class="x" data-dismiss aria-label="Close">${CLOSE}</button>
           </div>
-          <button class="x" data-dismiss aria-label="Close">${CLOSE}</button>
         </div>
       </div>`
     );
@@ -494,7 +558,15 @@
       if ($('.drawer.open, .search.open') || document.body.classList.contains('menu-open')) return;
       modal.classList.add('open');
       $('.scrim').classList.add('show');
-    }, 9000);
+    }, 2000);
+    // the code in the success state copies itself
+    modal.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy]');
+      if (!b) return;
+      navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+      b.dataset.copied = '';
+      setTimeout(() => delete b.dataset.copied, 1600);
+    });
   }
 
   /* ---------- forms (simulated: nothing is sent anywhere) ---------- */
@@ -533,7 +605,7 @@
     }
     if (kind === 'welcome') {
       write('alter.welcome', true);
-      form.innerHTML = `<p>Use this code in your bag:</p><p style="margin-top:10px"><span class="code">WELCOME10</span></p>`;
+      form.innerHTML = `<div class="stamp-done"><button type="button" class="code" data-copy="WELCOME10" aria-label="Copy code WELCOME10">WELCOME10</button><p>Use it in your bag at checkout.</p></div>`;
       return;
     }
     form.reset();

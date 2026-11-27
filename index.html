@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#fafafa">
   <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/hero/box-rebel.webp">
-  <link rel="stylesheet" href="css/styles.css?v=norev1">
+  <link rel="stylesheet" href="css/styles.css?v=rh1">
 </head>
 <body data-page="home" data-header="overlay">
 
@@ -68,7 +68,7 @@
   </section>
 
   <!-- Tabbed products -->
-  <section class="wrap section-tight">
+  <section class="wrap section-tight tabs-section">
     <div class="section-head">
       <div class="tabs" id="home-tabs" role="tablist">
         <button role="tab" data-tab="bestsellers" aria-selected="true">Fragrances</button>
@@ -114,123 +114,129 @@
     </div>
   </section>
 
-  <!-- The collection -->
-  <section class="routine" id="collection">
-    <div class="routine-head wrap reveal">
-      <span class="eyebrow">The collection</span>
-      <h2 class="h-lg">Five characters. One label.</h2>
-    </div>
-    <figure class="collection-media reveal">
-      <img src="assets/img/lineup.webp" alt="All five Alter boxes and bottles arranged in rows" loading="lazy" width="2891" height="2020">
-    </figure>
-    <nav class="collection-names wrap" aria-label="The archetypes">
-      <a href="product.html?id=fearless-rebel"><i style="background:var(--brand-red)"></i>The Fearless Rebel</a>
-      <a href="product.html?id=wandering-nomad"><i style="background:var(--brand-green)"></i>The Wandering Nomad</a>
-      <a href="product.html?id=thoughtful-collector"><i style="background:var(--brand-gold)"></i>The Thoughtful Collector</a>
-      <a href="product.html?id=curious-scholar"><i style="background:var(--brand-navy)"></i>The Curious Scholar</a>
-      <a href="product.html?id=dreaming-creator"><i style="background:var(--brand-purple)"></i>The Dreaming Creator</a>
-    </nav>
-  </section>
-
-  <!-- Sticky split: featured archetype -->
-  <section class="split">
-    <div class="split-media">
-      <img src="assets/img/rebel-still.webp" alt="The Fearless Rebel bottle with saffron, vanilla and white flowers" loading="lazy" width="1446" height="1800">
-      <span class="caption">The Fearless Rebel — Eau de Parfum</span>
-    </div>
-    <div class="split-body">
-      <div class="intro reveal">
-        <span class="eyebrow">Featured archetype</span>
-        <h2 class="h-lg">Made for those who create their own path</h2>
-        <p class="lede">Inspired by defiance and driven by courage. A daring blend for those who challenge expectations and embrace uncertainty.</p>
-        <ul class="ticks">
-          <li><span>Opening</span><span>Pink Pepper · Incense</span></li>
-          <li><span>Heart</span><span>Leather · Black Pepper</span></li>
-          <li><span>Base</span><span>Oud</span></li>
-          <li><span>Concentration</span><span>Eau de Parfum</span></li>
-        </ul>
+  <!-- The collection: the five bottles on a light panel (Figma 37:7980) -->
+  <section class="collection" id="collection" data-grow>
+    <div class="collection-panel">
+      <div class="collection-head">
+        <span class="eyebrow">The collection</span>
+        <h2 class="h-md">Five characters. One label.</h2>
       </div>
-      <div class="mini-card reveal" id="home-feature"></div>
-    </div>
-  </section>
-
-  <!-- Story -->
-  <section class="wrap section">
-    <div class="story">
-      <div class="text reveal">
-        <span class="eyebrow">Our story</span>
-        <h2 class="h-lg">Scent as a statement</h2>
-        <p class="lede">Alter is a contemporary fragrance house that creates scents inspired by human archetypes rather than traditional fragrance families. Designed for those who see fragrance as more than a finishing touch.</p>
-        <a class="btn btn-ghost" href="about.html">Discover</a>
+      <div class="bottles">
+        <a class="bottle" href="product.html?id=thoughtful-collector"><img src="assets/img/bottle-collector.webp" alt="The Thoughtful Collector bottle" loading="lazy" width="321" height="910"></a>
+        <a class="bottle" href="product.html?id=curious-scholar"><img src="assets/img/bottle-scholar.webp" alt="The Curious Scholar bottle" loading="lazy" width="321" height="910"></a>
+        <a class="bottle" href="product.html?id=wandering-nomad"><img src="assets/img/bottle-nomad.webp" alt="The Wandering Nomad bottle" loading="lazy" width="321" height="910"></a>
+        <a class="bottle" href="product.html?id=dreaming-creator"><img src="assets/img/bottle-creator.webp" alt="The Dreaming Creator bottle" loading="lazy" width="321" height="910"></a>
+        <a class="bottle" href="product.html?id=fearless-rebel"><img src="assets/img/bottle-rebel.webp" alt="The Fearless Rebel bottle" loading="lazy" width="321" height="910"></a>
       </div>
-      <div class="media reveal"><img src="assets/img/campaign.webp" alt="Five friends, one for each Alter archetype, posing together" loading="lazy" width="2891" height="1956"></div>
     </div>
   </section>
 
-  <!-- Journal -->
-  <section class="wrap section-tight">
+  <!-- Featured archetypes: still life + product card, zig-zag left/right (Figma 39:8092) -->
+  <section class="features" aria-label="The five archetypes">
+    <article class="feature">
+      <figure class="feature-media"><img src="assets/img/rebel-still.webp" alt="The Fearless Rebel bottle with saffron, vanilla and white flowers" loading="lazy" width="1446" height="1800"></figure>
+      <div class="feature-card" data-feature="fearless-rebel"></div>
+    </article>
+    <article class="feature">
+      <figure class="feature-media"><img src="assets/img/tile-2.webp" alt="The Wandering Nomad bottle in a still life" loading="lazy" width="1446" height="1800"></figure>
+      <div class="feature-card" data-feature="wandering-nomad"></div>
+    </article>
+    <article class="feature">
+      <figure class="feature-media"><img src="assets/img/collector-still.webp" alt="The Thoughtful Collector bottle in a still life" loading="lazy" width="1446" height="1800"></figure>
+      <div class="feature-card" data-feature="thoughtful-collector"></div>
+    </article>
+    <article class="feature">
+      <figure class="feature-media"><img src="assets/img/scholar-still.webp" alt="The Curious Scholar bottle in a still life" loading="lazy" width="1446" height="1800"></figure>
+      <div class="feature-card" data-feature="curious-scholar"></div>
+    </article>
+    <article class="feature">
+      <figure class="feature-media"><img src="assets/img/creator-still.webp" alt="The Dreaming Creator bottle in a still life" loading="lazy" width="1446" height="1800"></figure>
+      <div class="feature-card" data-feature="dreaming-creator"></div>
+    </article>
+  </section>
+
+  <!-- Story: one big sentence with the five characters set into it -->
+  <section class="wrap section inline-story">
+    <h2 class="eyebrow">Our story</h2>
+    <p class="inline-story-text">Alter is a contemporary fragrance house <i class="inline-story-pill"><img src="assets/img/rebel-model.webp" alt="" loading="lazy"></i> that creates scents inspired by human archetypes <i class="inline-story-pill"><img src="assets/img/nomad-model.webp" alt="" loading="lazy"></i><i class="inline-story-pill"><img src="assets/img/creator-model.webp" alt="" loading="lazy"></i> rather than traditional fragrance families. Designed for those <i class="inline-story-pill"><img src="assets/img/scholar-model.webp" alt="" loading="lazy"></i> who see fragrance as more than a finishing touch. <i class="inline-story-pill"><img src="assets/img/collector-model.webp" alt="" loading="lazy"></i></p>
+    <a class="btn btn-ghost" href="about.html">Discover</a>
+  </section>
+
+  <!-- Journal: one screen tall; heading on top, a sideways rail of tall cards fills the rest -->
+  <section class="wrap journal-section">
     <div class="section-head">
       <h2 class="h-md">From the Journal</h2>
       <a class="btn btn-ghost" href="journal.html">View all</a>
     </div>
-    <div class="posts" id="home-posts"></div>
+    <div class="journal-rail" id="journal-rail"></div>
   </section>
 
   <!-- Promos -->
-  <section class="wrap section">
+  <section class="wrap promos-section">
     <div class="promos">
-      <a class="promo reveal" href="product.html?id=discovery-set">
-        <img src="assets/img/tile-5.webp" alt="Four Alter bottles laid out on white paper" loading="lazy" width="776" height="1085">
-        <div class="body"><h2 class="h-md">Not sure yet? Try all five.</h2><span class="btn btn-ghost">Discovery Set</span></div>
+      <a class="promo dark reveal" href="product.html?id=discovery-set">
+        <img src="assets/img/friends-gift.webp?v=2" alt="Five friends each holding an Alter bottle" loading="lazy" width="815" height="660">
+        <div class="body"><h2 class="h-md">Not sure yet? Try all five.</h2><span class="btn btn-light">Discovery Set</span></div>
       </a>
       <a class="promo dark reveal" style="--d:.08s" href="product.html?id=gift-card">
-        <img src="assets/img/tile-4.webp" alt="The Alter campaign poster with five friends" loading="lazy" width="776" height="1085">
+        <img src="assets/img/boxes-sky.webp" alt="The Collector, Creator and Rebel boxes floating against a blue sky" loading="lazy" width="1400" height="1134">
         <div class="body"><h2 class="h-md">Gift cards</h2><span class="btn btn-light">Discover</span></div>
       </a>
     </div>
   </section>
 
   <!-- Perks -->
-  <section class="wrap section-tight">
-    <ul class="perks reveal">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 7 19ZM17.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/></svg>Free shipping over $100</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 11l4 4M4 11h11a5 5 0 0 1 0 10h-3"/></svg>30-day returns</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6s-1-3.5-3.5-3.5S7 6 12 6Zm0 0s1-3.5 3.5-3.5S17 6 12 6Z"/></svg>Gift wrapping</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2.5"/></svg>Secure payment</li>
+  <section class="wrap section-tight perks-section">
+    <!-- perks as postage stamps, in the brand colours -->
+    <ul class="perks">
+      <li class="perk"><a href="help.html#shipping"><span class="perk-mark" aria-hidden="true"><span>ALTÉR</span><span>01</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 7 19ZM17.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/></svg><span class="perk-label">Free shipping over $100</span></a></li>
+      <li class="perk"><a href="help.html#returns"><span class="perk-mark" aria-hidden="true"><span>ALTÉR</span><span>02</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 4 11l4 4M4 11h11a5 5 0 0 1 0 10h-3"/></svg><span class="perk-label">30-day returns</span></a></li>
+      <li class="perk"><div><span class="perk-mark" aria-hidden="true"><span>ALTÉR</span><span>03</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6s-1-3.5-3.5-3.5S7 6 12 6Zm0 0s1-3.5 3.5-3.5S17 6 12 6Z"/></svg><span class="perk-label">Gift wrapping</span></div></li>
+      <li class="perk"><div><span class="perk-mark" aria-hidden="true"><span>ALTÉR</span><span>04</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2.5"/></svg><span class="perk-label">Secure payment</span></div></li>
     </ul>
   </section>
 
   <!-- Banner -->
-  <section class="banner">
+  <!-- grows from an inset card to full-bleed as it scrolls in (same as the collection panel) -->
+  <section class="banner screen" data-grow="header">
     <img src="assets/img/box-stack.webp" alt="All five Alter boxes stacked in warm light" loading="lazy" width="2891" height="1892">
-    <div class="body reveal">
-      <span class="eyebrow">The Full Collection</span>
-      <h2 class="h-xl">All five archetypes. Save $56.</h2>
-      <p>Every character in full size, in one gift-ready set.</p>
-      <a class="btn btn-light" href="product.html?id=full-collection">Shop the set</a>
+    <div class="body banner-split">
+      <div class="banner-head">
+        <span class="eyebrow">The Full Collection</span>
+        <h2 class="h-lg">All five archetypes.<br>Save $56.</h2>
+      </div>
+      <div class="banner-side">
+        <p>Every character in full size, in one gift-ready set.</p>
+        <a class="btn btn-light" href="product.html?id=full-collection">Shop the set</a>
+      </div>
     </div>
   </section>
 
   <!-- Testimonials -->
   <section class="section quotes">
     <h2 class="h-md">Testimonials</h2>
-    <div class="quote-track" id="quote-track"></div>
-    <div class="dots" id="quote-dots"></div>
-    <p class="footnote">Sample reviews written for this prototype.</p>
+    <!-- two rows of big quotes drifting in opposite directions; paused on hover -->
+    <div class="quote-reel" id="quote-reel"></div>
   </section>
 
   <!-- Social -->
   <section class="section-tight social">
     <span class="eyebrow muted">Follow us</span>
     <p class="handle">@alter</p>
+    <!-- TODO: point these at the real Alter accounts -->
+    <div class="social-follow">
+      <a class="btn btn-ghost" href="#" aria-label="Follow Alter on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.6"/></svg><span>Follow on Instagram</span></a>
+      <a class="btn btn-ghost" href="#" aria-label="Follow Alter on TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3c.4 2.6 2.4 4.4 5 4.6"/></svg><span>Follow on TikTok</span></a>
+    </div>
+    <!-- stories people posted about Alter (made-up handles), drifting as a marquee -->
     <div class="tiles" id="tiles" aria-hidden="true"></div>
   </section>
 </main>
 
 <footer id="site-footer"></footer>
 
-<script src="js/data.js"></script>
-<script src="js/app.js?v=norev1"></script>
-<script src="js/pages.js?v=btn1"></script>
+<script src="js/data.js?v=tm4"></script>
+<script src="js/app.js?v=nl2"></script>
+<script src="js/pages.js?v=nl1"></script>
 </body>
 </html>

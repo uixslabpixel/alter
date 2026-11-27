@@ -87,52 +87,93 @@
     });
     show('bestsellers');
 
-    // featured product inside the sticky split
-    $('#home-feature').innerHTML = cardHtml(product('fearless-rebel'), { reveal: false });
+    // [data-grow] sections open from an inset card to full-bleed as they scroll in:
+    // --p runs 0 → 1 from entering the viewport until the top reaches the top edge
+    // (or the navbar's bottom edge, for data-grow="header")
+    const grows = $$('[data-grow]');
+    const stills = matchMedia('(prefers-reduced-motion: reduce)').matches ? [] : $$('.feature-media img, [data-parallax]');
+    if (grows.length) {
+      let tick = false;
+      const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+      const fill = () => {
+        tick = false;
+        grows.forEach((el) => {
+          const stop = el.dataset.grow === 'header' ? headerH() : 0;
+          const p = Math.min(1, Math.max(0, (innerHeight - el.getBoundingClientRect().top) / (innerHeight - stop)));
+          el.style.setProperty('--p', p.toFixed(4));
+        });
+        // still-life parallax: -1 (figure below the fold) to 1 (above it), image drifts 6%
+        stills.forEach((img) => {
+          const r = img.parentElement.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          const t = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2);
+          img.style.setProperty('--y', (t * 6).toFixed(3) + '%');
+        });
+      };
+      addEventListener('scroll', () => {
+        if (!tick) { tick = true; requestAnimationFrame(fill); }
+      }, { passive: true });
+      addEventListener('resize', fill);
+      fill();
+    }
+
+    // featured zig-zag: one product card next to each still life
+    $$('[data-feature]').forEach((el) => (el.innerHTML = cardHtml(product(el.dataset.feature), { reveal: false })));
 
     // journal
-    $('#home-posts').innerHTML = ARTICLES.slice(0, 3).map(postHtml).join('');
+    // journal: a sideways rail of tall, numbered cards
+    $('#journal-rail').innerHTML = ARTICLES.map((a, i) => `
+      <a class="journal-card" href="article.html?id=${a.id}">
+        <span class="journal-media"><img src="${a.image}" alt="" loading="lazy"><span class="journal-n">${String(i + 1).padStart(2, '0')}</span></span>
+        <span class="journal-meta">${a.tags.map(esc).join(' / ')} · ${esc(a.read)}</span>
+        <strong class="journal-title">${esc(a.title)}</strong>
+      </a>`).join('');
 
-    // testimonials
-    const track = $('#quote-track');
-    const dots = $('#quote-dots');
-    track.innerHTML = TESTIMONIALS.map((t, i) => {
+    // testimonials: big quotes in two marquee rows (each row's content is doubled for a seamless loop)
+    const quoteItem = (t) => {
       const p = product(t.product);
-      return `<figure class="quote" data-i="${i}">
-        <blockquote>${esc(t.quote)}</blockquote>
-        <figcaption class="who">${esc(t.name)}<a href="${productUrl(p)}">${esc(p.name)} — view product</a></figcaption>
+      return `<figure class="reel-quote">
+        <blockquote>${esc(t.quote.replace(/^“|”$/g, ''))}</blockquote>
+        <figcaption>${esc(t.name)} · on <a href="${productUrl(p)}">${esc(p.name)}</a></figcaption>
       </figure>`;
-    }).join('');
-    dots.innerHTML = TESTIMONIALS.map((_, i) => `<button data-i="${i}" aria-label="Show review ${i + 1}"></button>`).join('');
-    let active = 0;
-    let timer;
-    const go = (i) => {
-      active = (i + TESTIMONIALS.length) % TESTIMONIALS.length;
-      const el = track.children[active];
-      const offset = el.offsetLeft + el.offsetWidth / 2 - track.parentElement.clientWidth / 2;
-      track.style.transform = `translateX(${-offset}px)`;
-      [...track.children].forEach((c, n) => c.classList.toggle('active', n === active));
-      [...dots.children].forEach((d, n) => d.setAttribute('aria-current', String(n === active)));
     };
-    const auto = () => {
-      clearInterval(timer);
-      timer = setInterval(() => go(active + 1), 6500);
-    };
-    const pick = (e) => {
-      const el = e.target.closest('[data-i]');
-      if (!el || e.target.closest('a')) return;
-      go(Number(el.dataset.i));
-      auto();
-    };
-    track.addEventListener('click', pick);
-    dots.addEventListener('click', pick);
-    window.addEventListener('resize', () => go(active));
-    go(0);
-    auto();
+    const half = Math.ceil(TESTIMONIALS.length / 2);
+    const rows = [TESTIMONIALS.slice(0, half).concat(TESTIMONIALS.slice(half)), TESTIMONIALS.slice(half).concat(TESTIMONIALS.slice(0, half))];
+    $('#quote-reel').innerHTML = rows
+      .map((list, r) => {
+        const items = list.map(quoteItem).join('');
+        return `<div class="reel-row"><div class="reel-track${r ? ' is-reverse' : ''}">${items}<div class="reel-dup" aria-hidden="true">${items}</div></div></div>`;
+      })
+      .join('');
 
-    // social tiles (duplicated once for a seamless loop)
-    const tiles = [1, 2, 3, 4, 5, 6].map((n) => `<img src="assets/img/tile-${n}.webp" alt="" loading="lazy" width="300" height="300">`).join('');
-    $('#tiles').innerHTML = tiles + tiles;
+    // social: stories people posted about Alter, as 9:16 cards with the poster's
+    // handle and the app they posted on (duplicated once for a seamless loop)
+    const APP = {
+      ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.6"/></svg>',
+      tt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3c.4 2.6 2.4 4.4 5 4.6"/></svg>',
+    };
+    const STORIES = [
+      { img: 'tile-1', user: 'nadia.wears', app: 'ig', time: '2h' },
+      { img: 'rebel-model', user: 'bima.s', app: 'tt', time: '5h' },
+      { img: 'tile-2', user: 'scentdiary', app: 'ig', time: '1d' },
+      { img: 'tile-3', user: 'theo.vintage', app: 'ig', time: '3h' },
+      { img: 'tile-4', user: 'clara.w', app: 'tt', time: '8h' },
+      { img: 'scholar-model', user: 'jonas.reads', app: 'ig', time: '6h' },
+      { img: 'tile-5', user: 'maya.travels', app: 'tt', time: '12h' },
+      { img: 'tile-6', user: 'studio.ren', app: 'ig', time: '1d' },
+    ];
+    const story = (s) => `
+      <figure class="ig-story">
+        <img src="assets/img/${s.img}.webp" alt="" loading="lazy">
+        <span class="story-bars"><i></i><i></i><i></i></span>
+        <span class="story-user">
+          <span class="story-avatar">${esc(s.user[0])}</span>
+          <strong>${esc(s.user)}</strong><span class="story-time">${esc(s.time)}</span>
+          <span class="story-app" title="${s.app === 'ig' ? 'Instagram' : 'TikTok'}">${APP[s.app]}</span>
+        </span>
+      </figure>`;
+    const stories = STORIES.map(story).join('');
+    $('#tiles').innerHTML = stories + stories;
   }
 
   /* ====================================================================== shop */

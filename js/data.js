@@ -410,10 +410,13 @@
     },
   ];
 
+  // Parody reviews: spoof names, made-up quotes, written for laughs.
   const TESTIMONIALS = [
-    { name: 'Nadia R.', quote: '“The Fearless Rebel is the first scent people actually ask me about. It feels like wearing a leather jacket.”', product: 'fearless-rebel' },
-    { name: 'Bima S.', quote: '“I bought the Discovery Set to choose one and ended up with two. The Nomad for work, the Collector for weekends.”', product: 'discovery-set' },
-    { name: 'Clara W.', quote: '“The Dreaming Creator is soft without being boring. It lasts all day and still smells good on my scarf the next morning.”', product: 'dreaming-creator' },
+    { name: 'Elon Tusk', quote: '“tried the dreaming creator. considering buying the company. ordering 420 bottles for the Mars base.”', product: 'dreaming-creator' },
+    { name: 'Zark Mukerberg', quote: '“As a normal human with a normal nose, I enjoyed inhaling The Curious Scholar. Very relatable.”', product: 'curious-scholar' },
+    { name: 'Sam Saltman', quote: '“the wandering nomad feels like agi for your nose. we will need about $7 trillion to make enough.”', product: 'wandering-nomad' },
+    { name: 'Jensen Huge', quote: '“The Fearless Rebel. The more you buy, the more you save. Pairs perfectly with a leather jacket.”', product: 'fearless-rebel' },
+    { name: 'Sundar Pitchai', quote: '“The Thoughtful Collector is an AI-first fragrance. Saffron, AI, tobacco, AI, vanilla.”', product: 'thoughtful-collector' },
   ];
 
   const FAQ = [
